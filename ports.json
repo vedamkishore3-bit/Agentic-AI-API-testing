@@ -1,0 +1,15 @@
+{
+  "_comment": "Central config for myproj. To add a new app or agent set: add entries here only. The installer generates all run scripts automatically.",
+
+  "agent_set_1": {
+    "TelcoDevicesApp": { "port": 8000, "launch": "uvicorn" },
+    "TelcoDelarApp":   { "port": 8001, "launch": "uvicorn" },
+    "Orbyt":           { "port": 7860, "launch": "python"  }
+  },
+
+  "agent_set_2": {
+    "TelcoDevicesApp1": { "port": 8005, "launch": "uvicorn" },
+    "TelcoDelarApp1":   { "port": 8006, "launch": "uvicorn" },
+    "Orbyt1":           { "port": 7861, "launch": "python"  }
+  }
+}

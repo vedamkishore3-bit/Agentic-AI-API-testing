@@ -1,0 +1,19 @@
+{
+  "project": {
+    "name": "Telco Devices App Suomi",
+    "subtitle": "Phone Inventory Portal",
+    "description": "Mobile Device Inventory Management System",
+    "version": "3.1.0",
+    "environment": "PROD"
+  },
+  "branding": {
+    "primary_color": "#990AE3",
+    "primary_dark": "#791F82",
+    "header_gradient": "linear-gradient(135deg, #990AE3, #791F82)",
+    "logo_icon": "📱"
+  },
+  "api": {
+    "title": "Device Management API",
+    "docs_title": "Device Management — API Documentation"
+  }
+}

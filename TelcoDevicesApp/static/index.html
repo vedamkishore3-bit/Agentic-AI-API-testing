@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>__PROJECT_NAME__ — __PROJECT_SUBTITLE__</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#ffffff;color:#1e293b;min-height:100vh}
+
+    /* ── Header ── */
+    header{background:linear-gradient(135deg,#990AE3,#791F82);border-bottom:none;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 20px rgba(153,10,227,.35)}
+    header h1{font-size:1.4rem;font-weight:700;color:#ffffff}
+    header h1 span{color:rgba(255,255,255,.85)}
+    .tag{font-size:.72rem;background:rgba(255,255,255,.15);color:#ffffff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-weight:600}
+    .user-bar{display:flex;align-items:center;gap:10px}
+    .user-badge{background:rgba(255,255,255,.15);color:#ffffff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:600}
+    .btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#ffffff;padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer}
+    .btn-logout:hover{background:rgba(255,255,255,.25)}
+
+    /* ── Login screen ── */
+    #login-screen{display:flex;align-items:center;justify-content:center;min-height:80vh;background:linear-gradient(135deg,#fdf4ff,#f5f0ff,#fff)}
+    .login-card{background:#ffffff;border:1px solid #e8d5ff;border-radius:16px;padding:36px 40px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(153,10,227,.1)}
+    .login-card h2{font-size:1.3rem;font-weight:700;color:#0f172a;margin-bottom:6px}
+    .login-card p{font-size:.85rem;color:#64748b;margin-bottom:24px}
+    .login-tabs{display:flex;gap:0;margin-bottom:24px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}
+    .login-tab{flex:1;padding:9px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;background:#f8f4ff;color:#64748b;transition:all .15s}
+    .login-tab.active{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff}
+    .lf{display:flex;flex-direction:column;gap:12px}
+    .lf label{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:3px;display:block}
+    .lf input{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:8px;color:#1e293b;padding:10px 13px;font-size:.9rem;outline:none;transition:border-color .2s}
+    .lf input:focus{border-color:#990AE3;box-shadow:0 0 0 3px rgba(153,10,227,.1)}
+    .btn-login{width:100%;background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;border:none;border-radius:8px;padding:11px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:4px;transition:opacity .15s}
+    .btn-login:hover{opacity:.88}
+    .login-err{background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;border-radius:8px;padding:10px 14px;font-size:.82rem;margin-top:8px;display:none}
+
+    /* ── Main app ── */
+    #app-screen{display:none}
+    main{max-width:1200px;margin:0 auto;padding:28px 20px;background:#ffffff}
+
+    .stats{display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+    .sc{flex:1;min-width:130px;border-radius:12px;padding:14px 18px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+    .sc .lbl{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .sc .val{font-size:1.7rem;font-weight:700;color:#0f172a;margin-top:3px}
+
+    .toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+    input[type="text"],input[type="number"],input[type="search"],input[type="password"]{background:#fff;border:1px solid #e2e8f0;border-radius:8px;color:#1e293b;padding:9px 13px;font-size:.875rem;outline:none;transition:border-color .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    input:focus{border-color:#990AE3;box-shadow:0 0 0 3px rgba(153,10,227,.1)}
+    input::placeholder{color:#94a3b8}
+    button{padding:9px 16px;border-radius:8px;border:none;cursor:pointer;font-size:.875rem;font-weight:600;transition:all .15s}
+    button:hover{opacity:.88}
+    button:active{transform:scale(.97)}
+    .bp{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;box-shadow:0 1px 6px rgba(153,10,227,.3)}
+    .bd{background:#ef4444;color:#fff;box-shadow:0 1px 3px rgba(239,68,68,.3)}
+    .bg{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+
+    .table-wrap{background:#ffffff;border:1px solid #e8d5ff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(153,10,227,.08)}
+    table{width:100%;border-collapse:collapse}
+    thead{background:#fdf4ff}
+    thead th{text-align:left;padding:13px 15px;font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #e2e8f0}
+    tbody tr{border-top:1px solid #f1f5f9;transition:background .15s}
+    tbody tr:hover{background:#f8f0ff}
+    td{padding:12px 15px;font-size:.875rem;color:#334155;vertical-align:middle}
+    .seq{color:#94a3b8;font-size:.8rem;font-weight:600}
+    .mk{font-weight:700;color:#0f172a}
+    .pr{color:#16a34a;font-weight:700}
+    .sn{font-family:monospace;font-size:.8rem;color:#7c3aed;background:#f5f3ff;padding:2px 7px;border-radius:4px}
+    .img-t{width:56px;height:56px;border-radius:10px;object-fit:cover;border:2px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.1);display:block;cursor:pointer;transition:transform .15s}
+    .img-t:hover{transform:scale(1.08)}
+    .no-img{width:56px;height:56px;border-radius:10px;background:#f1f5f9;border:2px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#94a3b8}
+    .btn-dr{background:#fff;border:1px solid #fca5a5;color:#ef4444;padding:5px 10px;border-radius:6px;font-size:.75rem;font-weight:600}
+    .btn-dr:hover{background:#fef2f2;border-color:#ef4444}
+    .btn-ed{background:#fff;border:1px solid #93c5fd;color:#3b82f6;padding:5px 10px;border-radius:6px;font-size:.75rem;font-weight:600;margin-right:5px}
+    .btn-ed:hover{background:#eff6ff;border-color:#3b82f6}
+    .empty{text-align:center;padding:56px 20px;color:#94a3b8}
+    .empty .ic{font-size:2.8rem;margin-bottom:10px}
+
+    /* ── Add Phone Modal ── */
+    .mb{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:50;align-items:center;justify-content:center}
+    .mb.show{display:flex}
+    .modal{background:#ffffff;border:1px solid #e8d5ff;border-radius:16px;padding:28px 32px;width:100%;max-width:500px;box-shadow:0 20px 60px rgba(153,10,227,.15)}
+    .modal h2{font-size:1.1rem;margin-bottom:20px;color:#0f172a;font-weight:700}
+    .fg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .fg .full{grid-column:1/-1}
+    .fg label{display:block;font-size:.72rem;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .fg input[type="text"],.fg input[type="number"]{width:100%}
+    .img-upload-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px}
+    #fi{display:none}
+    .browse-row{display:flex;align-items:center;gap:10px}
+    .browse-btn{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:.83rem;font-weight:600;cursor:pointer;flex-shrink:0}
+    .browse-btn:hover{opacity:.88}
+    .file-lbl{font-size:.82rem;color:#64748b;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .img-preview-wrap{display:none;margin-top:12px;align-items:center;gap:12px}
+    .img-preview-wrap img{width:72px;height:72px;border-radius:8px;object-fit:cover;border:2px solid #e2e8f0}
+    .img-preview-info{font-size:.78rem;color:#64748b;line-height:1.6}
+    .img-preview-info strong{color:#0f172a;display:block;margin-bottom:2px}
+    .clear-img{background:none;border:none;color:#ef4444;font-size:.78rem;cursor:pointer;padding:0;font-weight:600}
+    .ma{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+    /* ── Lightbox ── */
+    .lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;cursor:zoom-out}
+    .lb.show{display:flex}
+    .lb img{max-width:90vw;max-height:85vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+    /* ── Toast ── */
+    #toast{position:fixed;bottom:24px;right:24px;background:#22c55e;color:#fff;padding:11px 18px;border-radius:10px;font-size:.875rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.15);transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;z-index:300}
+    #toast.show{transform:translateY(0);opacity:1}
+    #toast.err{background:#ef4444}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="header-title">📱 <span id="project-name">__PROJECT_NAME__</span></h1>
+  <div class="user-bar">
+    <span class="tag">__PROJECT_ENV__</span>
+    <span class="user-badge" id="user-badge" style="display:none"></span>
+    <button class="btn-logout" id="btn-logout" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- ── Login Screen ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <h2>🔐 __PROJECT_NAME__</h2>
+    <p>Sign in to manage __PROJECT_NAME__ inventory.</p>
+
+    <div class="login-tabs">
+      <button class="login-tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="login-tab"        id="tab-reg"   onclick="switchTab('reg')">Register</button>
+    </div>
+
+    <div class="lf">
+      <div>
+        <label>Username</label>
+        <input type="text" id="l-user" placeholder="e.g. admin" autocomplete="username"/>
+      </div>
+      <div>
+        <label>Password</label>
+        <input type="password" id="l-pass" placeholder="Your password"
+               autocomplete="current-password" onkeydown="if(event.key==='Enter')doAuth()"/>
+      </div>
+      <button class="btn-login" onclick="doAuth()" id="auth-btn">Sign In</button>
+      <div class="login-err" id="login-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main App ── -->
+<div id="app-screen">
+  <main>
+    <div class="stats">
+      <div class="sc" style="background:linear-gradient(145deg,#f3e8ff,#ede0fb);border:1px solid #d8b4fe"><div class="lbl" style="color:#5b21b6">Total Devices</div><div class="val" style="color:#5b21b6" id="s-total">—</div></div>
+      <div class="sc" style="background:linear-gradient(145deg,#d1fae5,#c6f7e2);border:1px solid #6ee7b7"><div class="lbl" style="color:#065f46">Unique Makes</div><div class="val" style="color:#065f46" id="s-makes">—</div></div>
+      <div class="sc" style="background:linear-gradient(145deg,#dbeafe,#bfdbfe);border:1px solid #93c5fd"><div class="lbl" style="color:#1e3a8a">Avg Price</div><div class="val" style="color:#1e3a8a" id="s-avg">—</div></div>
+      <div class="sc" style="background:linear-gradient(145deg,#fce7f3,#fbcfe8);border:1px solid #f9a8d4"><div class="lbl" style="color:#831843">Total Value</div><div class="val" style="color:#831843" id="s-val">—</div></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="bp" onclick="openModal()">＋ Add Device</button>
+      <button class="bg" onclick="load()">↺ Refresh</button>
+      <input type="search" id="q" placeholder="Search make / model / serial…"
+             oninput="render()" style="flex:1;min-width:160px"/>
+      <button class="bd" onclick="deleteAll()">🗑 Delete All</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Image</th><th>Make</th><th>Model</th>
+              <th>Price</th><th>Serial Number</th><th>Action</th></tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Add Phone Modal -->
+<div class="mb" id="mb" onclick="closeBg(event)">
+  <div class="modal">
+    <h2>➕ Add New Device</h2>
+    <div class="fg">
+      <div><label>Make *</label><input type="text" id="fm" placeholder="e.g. Apple"/></div>
+      <div><label>Model *</label><input type="text" id="fmo" placeholder="e.g. iPhone 15"/></div>
+      <div><label>Price (USD) *</label><input type="number" id="fp" placeholder="999.99" step="0.01" min="0"/></div>
+      <div><label>Serial Number *</label><input type="text" id="fs" placeholder="SN-XXXXX"/></div>
+      <div class="full">
+        <label>Phone Image <span style="color:#94a3b8;font-weight:400;text-transform:none">(optional)</span></label>
+        <div class="img-upload-box">
+          <input type="file" id="fi" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,image/*"
+                 onchange="onFileChosen(event)"/>
+          <div class="browse-row">
+            <button type="button" class="browse-btn"
+                    onclick="document.getElementById('fi').click()">📁 Browse…</button>
+            <span class="file-lbl" id="file-lbl">No file chosen</span>
+          </div>
+          <div class="img-preview-wrap" id="preview-wrap">
+            <img id="preview-img" src="" alt="Preview"/>
+            <div class="img-preview-info">
+              <strong id="preview-name"></strong>
+              <span id="preview-size"></span>
+              <button class="clear-img" onclick="clearImage()">✕ Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ma">
+      <button class="bg" onclick="closeModal()">Cancel</button>
+      <button class="bp" onclick="submitPhone()">💾 Save Phone</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Phone Modal -->
+<div class="mb" id="em" onclick="closeEditBg(event)">
+  <div class="modal">
+    <h2>✏️ Edit Device</h2>
+    <div class="fg">
+      <div><label>Make *</label><input type="text" id="em-make" placeholder="e.g. Apple"/></div>
+      <div><label>Model *</label><input type="text" id="em-model" placeholder="e.g. iPhone 15"/></div>
+      <div><label>Price (USD) *</label><input type="number" id="em-price" placeholder="999.99" step="0.01" min="0"/></div>
+      <div><label>Serial Number *</label><input type="text" id="em-serial" placeholder="SN-XXXXX"/></div>
+      <div class="full">
+        <label>Phone Image <span style="color:#94a3b8;font-weight:400;text-transform:none">(leave empty to keep existing)</span></label>
+        <div class="img-upload-box">
+          <input type="file" id="em-fi" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,image/*"
+                 onchange="onEditFileChosen(event)"/>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="browse-btn"
+                    onclick="document.getElementById('em-fi').click()">📁 Replace Image…</button>
+            <span class="file-lbl" id="em-file-lbl">No new file chosen</span>
+            <button type="button" id="em-clear-btn"
+                    style="background:#fef2f2;border:1px solid #fca5a5;color:#ef4444;border-radius:6px;padding:6px 12px;font-size:.78rem;font-weight:600;cursor:pointer;display:none"
+                    onclick="markClearImage()">🗑 Remove Image</button>
+          </div>
+          <div class="img-preview-wrap" id="em-preview-wrap">
+            <img id="em-preview-img" src="" alt="Preview"/>
+            <div class="img-preview-info">
+              <strong id="em-preview-name"></strong>
+              <span id="em-preview-size"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ma">
+      <button class="bg" onclick="closeEditModal()">Cancel</button>
+      <button class="bp" onclick="submitUpdate()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lb" id="lb" onclick="closeLb()">
+  <img id="lb-img" src="" alt="Full image"/>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let allPhones  = [];
+  let authToken  = sessionStorage.getItem('token') || null;
+  let authUser   = sessionStorage.getItem('username') || null;
+  let activeTab  = 'login';
+
+  // ── Boot ───────────────────────────────────────────────────────────────────
+  window.onload = async () => {
+    await loadConfig();
+    if (authToken) showApp();
+    else           showLogin();
+  };
+
+  // ── Auth helpers ───────────────────────────────────────────────────────────
+  function authHeaders() {
+    return authToken
+      ? { 'Authorization': 'Bearer ' + authToken }
+      : {};
+  }
+
+  async function apiFetch(url, opts = {}) {
+    opts.headers = { ...authHeaders(), ...(opts.headers || {}) };
+    const r = await fetch(url, opts);
+    if (r.status === 401) {
+      // Token expired — send back to login
+      logout(true);
+      throw new Error('Session expired — please log in again');
+    }
+    return r;
+  }
+
+  // ── Tab switch ─────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-reg').classList.toggle('active',   tab === 'reg');
+    document.getElementById('auth-btn').textContent = tab === 'login' ? 'Sign In' : 'Create Account';
+    document.getElementById('login-err').style.display = 'none';
+  }
+
+  // ── Login / Register ───────────────────────────────────────────────────────
+  async function doAuth() {
+    const user = document.getElementById('l-user').value.trim();
+    const pass = document.getElementById('l-pass').value.trim();
+    if (!user || !pass) { showErr('Please enter username and password'); return; }
+
+    document.getElementById('auth-btn').textContent = 'Please wait…';
+
+    try {
+      if (activeTab === 'reg') {
+        // Register first
+        const rr = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        if (!rr.ok && rr.status !== 409) {
+          const e = await rr.json();
+          showErr(e.detail || 'Registration failed'); return;
+        }
+      }
+
+      // Login — must use form data (OAuth2)
+      const fd = new URLSearchParams();
+      fd.append('username', user);
+      fd.append('password', pass);
+      const lr = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: fd
+      });
+
+      if (!lr.ok) {
+        const e = await lr.json();
+        showErr(e.detail || 'Login failed');
+        return;
+      }
+
+      const data = await lr.json();
+      authToken  = data.access_token;
+      authUser   = user;
+      sessionStorage.setItem('token',    authToken);
+      sessionStorage.setItem('username', authUser);
+      showApp();
+
+    } catch(e) {
+      showErr('Network error: ' + e.message);
+    } finally {
+      document.getElementById('auth-btn').textContent =
+        activeTab === 'login' ? 'Sign In' : 'Create Account';
+    }
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('login-err');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function showLogin() {
+    document.getElementById('login-screen').style.display  = 'flex';
+    document.getElementById('app-screen').style.display    = 'none';
+    document.getElementById('user-badge').style.display    = 'none';
+    document.getElementById('btn-logout').style.display    = 'none';
+  }
+
+  function showApp() {
+    document.getElementById('login-screen').style.display  = 'none';
+    document.getElementById('app-screen').style.display    = 'block';
+    document.getElementById('user-badge').textContent      = '👤 ' + authUser;
+    document.getElementById('user-badge').style.display    = 'inline-flex';
+    document.getElementById('btn-logout').style.display    = 'inline-block';
+    load();
+  }
+
+  function logout(expired = false) {
+    authToken = null; authUser = null;
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('username');
+    showLogin();
+    if (expired) toast('Session expired — please log in again', 1);
+  }
+
+  // ── Load & stats ───────────────────────────────────────────────────────────
+  async function load() {
+    try {
+      const r = await apiFetch('/api/phones');
+      if (!r.ok) throw new Error('fetch failed');
+      allPhones = await r.json();
+    } catch(e) {
+      toast(e.message || 'Could not load devices', 1); return;
+    }
+    const t     = allPhones.length;
+    const makes = new Set(allPhones.map(p => p.phone_make)).size;
+    const avg   = t ? (allPhones.reduce((s,p)=>s+p.price,0)/t).toFixed(0) : 0;
+    const tot   = allPhones.reduce((s,p)=>s+p.price,0).toFixed(0);
+    document.getElementById('s-total').textContent = t;
+    document.getElementById('s-makes').textContent = makes;
+    document.getElementById('s-avg').textContent   = '$' + Number(avg).toLocaleString();
+    document.getElementById('s-val').textContent   = '$' + Number(tot).toLocaleString();
+    render();
+    loadThumbnails();
+  }
+
+  // ── Render table ───────────────────────────────────────────────────────────
+  function render() {
+    const q  = document.getElementById('q').value.toLowerCase();
+    const f  = allPhones.filter(p =>
+      [p.phone_make,p.model,p.serial_number].some(v=>v.toLowerCase().includes(q))
+    );
+    const tb = document.getElementById('tb');
+    if (!f.length) {
+      tb.innerHTML = `<tr><td colspan="7"><div class="empty">
+        <div class="ic">📭</div>
+        <div>${allPhones.length ? 'No results for "'+esc(q)+'"' : 'No devices yet — click ＋ Add Device'}</div>
+      </div></td></tr>`;
+      return;
+    }
+    // render sets innerHTML then loadThumbnails fetches each image with auth
+    tb.innerHTML = f.map(p => {
+      const imgCell = p.has_image
+        ? `<img class="img-t" id="thumb-${p.seq_no}"
+               alt="${esc(p.model)}" title="Click to enlarge"
+               onclick="openLb('/api/phones/${p.seq_no}/image')"
+               src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">`
+        : `<div class="no-img">📱</div>`;
+      return `<tr>
+        <td class="seq">${p.seq_no}</td>
+        <td>${imgCell}</td>
+        <td class="mk">${esc(p.phone_make)}</td>
+        <td>${esc(p.model)}</td>
+        <td class="pr">$${p.price.toFixed(2)}</td>
+        <td><span class="sn">${esc(p.serial_number)}</span></td>
+        <td>
+          <button class="btn-ed" onclick="openEditModal(${p.seq_no})">✏️ Edit</button>
+          <button class="btn-dr" onclick="delPhone(${p.seq_no})">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+    loadThumbnails();
+  }
+
+  // ── Load thumbnails with auth token ──────────────────────────────────────
+  function loadThumbnails() {
+    allPhones.filter(p => p.has_image).forEach(p => {
+      const img = document.getElementById('thumb-' + p.seq_no);
+      if (!img) return;
+      apiFetch('/api/phones/' + p.seq_no + '/image')
+        .then(r => r.ok ? r.blob() : null)
+        .then(blob => {
+          if (blob && img) img.src = URL.createObjectURL(blob);
+        })
+        .catch(() => {
+          if (img) img.outerHTML = '<div class="no-img">📱</div>';
+        });
+    });
+  }
+
+  // ── CRUD ───────────────────────────────────────────────────────────────────
+  async function delPhone(id) {
+    if (!confirm(`Delete device #${id}?`)) return;
+    const r = await apiFetch(`/api/phones/${id}`, {method:'DELETE'});
+    r.ok ? toast('Device deleted') : toast('Delete failed', 1);
+    load();
+  }
+
+  async function deleteAll() {
+    if (!confirm('Delete ALL records? This cannot be undone.')) return;
+    const r = await apiFetch('/api/phones', {method:'DELETE'});
+    r.ok ? toast('All records deleted') : toast('Failed', 1);
+    load();
+  }
+
+  // ── Modal ──────────────────────────────────────────────────────────────────
+  function openModal() {
+    ['fm','fmo','fp','fs'].forEach(id => document.getElementById(id).value = '');
+    clearImage();
+    document.getElementById('mb').classList.add('show');
+  }
+  function closeModal() { document.getElementById('mb').classList.remove('show'); }
+  function closeBg(ev)  { if (ev.target.id==='mb') closeModal(); }
+
+  function onFileChosen(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('file-lbl').textContent     = file.name;
+    document.getElementById('preview-name').textContent = file.name;
+    document.getElementById('preview-size').textContent =
+      'Size: '+(file.size/1024).toFixed(1)+' KB  |  '+file.type;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('preview-img').src = ev.target.result;
+      document.getElementById('preview-wrap').style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearImage() {
+    document.getElementById('fi').value                   = '';
+    document.getElementById('file-lbl').textContent       = 'No file chosen';
+    document.getElementById('preview-wrap').style.display = 'none';
+    document.getElementById('preview-img').src            = '';
+  }
+
+  async function submitPhone() {
+    const mk  = document.getElementById('fm').value.trim();
+    const mo  = document.getElementById('fmo').value.trim();
+    const pr  = parseFloat(document.getElementById('fp').value);
+    const sn  = document.getElementById('fs').value.trim();
+    const img = document.getElementById('fi').files[0];
+    if (!mk||!mo||isNaN(pr)||pr<0||!sn) {
+      toast('Please fill all required fields', 1); return;
+    }
+    const form = new FormData();
+    form.append('phone_make', mk);
+    form.append('model', mo);
+    form.append('price', pr);
+    form.append('serial_number', sn);
+    if (img) form.append('phone_image', img, img.name);
+
+    const r = await apiFetch('/api/phones', {method:'POST', body:form});
+    if (r.ok) {
+      closeModal();
+      toast(img ? 'Phone added with image! ✅' : 'Phone added!');
+      load();
+    } else {
+      const err = await r.json().catch(()=>({}));
+      toast(err.detail || 'Error adding device', 1);
+    }
+  }
+
+  // ── Edit modal ────────────────────────────────────────────────────────────
+  let editSeqNo      = null;
+  let editClearImage = false;
+
+  async function openEditModal(seqNo) {
+    editSeqNo      = seqNo;
+    editClearImage = false;
+
+    // Load current data
+    const r   = await apiFetch('/api/phones/' + seqNo);
+    const p   = await r.json();
+
+    document.getElementById('em-make').value  = p.phone_make;
+    document.getElementById('em-model').value = p.model;
+    document.getElementById('em-price').value = p.price;
+    document.getElementById('em-serial').value= p.serial_number;
+
+    // Reset image section
+    document.getElementById('em-fi').value              = '';
+    document.getElementById('em-file-lbl').textContent  = 'No new file chosen';
+    document.getElementById('em-preview-wrap').style.display = 'none';
+    document.getElementById('em-preview-img').src        = '';
+    document.getElementById('em-clear-btn').style.display =
+      p.has_image ? 'inline-block' : 'none';
+
+    // Show current image preview if exists
+    if (p.has_image) {
+      const ir = await apiFetch('/api/phones/' + seqNo + '/image');
+      if (ir.ok) {
+        const blob = await ir.blob();
+        document.getElementById('em-preview-img').src         = URL.createObjectURL(blob);
+        document.getElementById('em-preview-name').textContent= 'Current image';
+        document.getElementById('em-preview-size').textContent= '';
+        document.getElementById('em-preview-wrap').style.display = 'flex';
+      }
+    }
+
+    document.getElementById('em').classList.add('show');
+  }
+
+  function closeEditModal() {
+    document.getElementById('em').classList.remove('show');
+    editSeqNo = null;
+  }
+  function closeEditBg(ev) { if (ev.target.id === 'em') closeEditModal(); }
+
+  function onEditFileChosen(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    editClearImage = false;
+    document.getElementById('em-file-lbl').textContent      = file.name;
+    document.getElementById('em-preview-name').textContent  = file.name;
+    document.getElementById('em-preview-size').textContent  =
+      'Size: ' + (file.size/1024).toFixed(1) + ' KB';
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('em-preview-img').src         = ev.target.result;
+      document.getElementById('em-preview-wrap').style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function markClearImage() {
+    editClearImage = true;
+    document.getElementById('em-fi').value                  = '';
+    document.getElementById('em-file-lbl').textContent      = 'Image will be removed on save';
+    document.getElementById('em-preview-wrap').style.display= 'none';
+    document.getElementById('em-clear-btn').style.display   = 'none';
+    toast('Image will be removed when you save', 0);
+  }
+
+  async function submitUpdate() {
+    const mk  = document.getElementById('em-make').value.trim();
+    const mo  = document.getElementById('em-model').value.trim();
+    const pr  = parseFloat(document.getElementById('em-price').value);
+    const sn  = document.getElementById('em-serial').value.trim();
+    const img = document.getElementById('em-fi').files[0];
+
+    if (!mk || !mo || isNaN(pr) || pr < 0 || !sn) {
+      toast('Please fill all required fields', 1); return;
+    }
+
+    const form = new FormData();
+    form.append('phone_make',    mk);
+    form.append('model',         mo);
+    form.append('price',         pr);
+    form.append('serial_number', sn);
+    form.append('clear_image',   editClearImage ? 'true' : 'false');
+    if (img) form.append('phone_image', img, img.name);
+
+    const r = await apiFetch('/api/phones/' + editSeqNo, {method: 'PUT', body: form});
+    if (r.ok) {
+      closeEditModal();
+      toast('Device updated successfully! ✅');
+      load();
+    } else {
+      const err = await r.json().catch(() => ({}));
+      toast(err.detail || 'Update failed', 1);
+    }
+  }
+
+  // ── Lightbox ───────────────────────────────────────────────────────────────
+  function openLb(src) {
+    // Fetch image with auth token and create object URL
+    apiFetch(src)
+      .then(r => r.blob())
+      .then(blob => {
+        document.getElementById('lb-img').src = URL.createObjectURL(blob);
+        document.getElementById('lb').classList.add('show');
+      });
+  }
+  function closeLb() { document.getElementById('lb').classList.remove('show'); }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function toast(msg, err=0) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'show'+(err?' err':'');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(()=>t.className='', 3500);
+  }
+</script>
+
+<script>
+// Load project config and apply project name
+async function loadConfig() {
+  // Project name is already injected server-side by main.py — this is a no-op.
+  // The server replaces __PROJECT_NAME__ etc. in the HTML before sending it.
+}
+</script>
+</body>
+</html>

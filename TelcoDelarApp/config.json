@@ -1,0 +1,19 @@
+{
+  "project": {
+    "name": "Telco Dealer App Suomi",
+    "subtitle": "BSS Portal",
+    "description": "Telcom Suomi Business Support System Portal",
+    "version": "1.1.0",
+    "environment": "PROD"
+  },
+  "branding": {
+    "primary_color": "#990AE3",
+    "primary_dark": "#791F82",
+    "header_gradient": "linear-gradient(135deg, #990AE3, #791F82)",
+    "logo_icon": "📡"
+  },
+  "api": {
+    "title": "Telcom Suomi BSS Portal API",
+    "docs_title": "Telcom Suomi — API Documentation"
+  }
+}

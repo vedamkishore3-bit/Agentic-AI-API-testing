@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.log
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node (if any)
+node_modules/
+
+# Test outputs
+reports/
+allure-results/
+allure-report/
+
+# Logs
+logs/
+
+# Temp
+*.tmp
+*.bak
+
+# DB
+*.db

@@ -1,0 +1,9 @@
+Agent1 URLs
+    http://localhost:8000/
+    http://localhost:8001/
+    http://localhost:7860/
+
+Agent2 URLs
+    http://0.0.0.0:8005/
+    http://0.0.0.0:8006/
+    http://0.0.0.0:7861/

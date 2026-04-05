@@ -1,0 +1,31 @@
+{
+  "_comment": "Phone Shop inventory API | ai_provider inherited from Orbyt/config.json",
+  "target_api": {
+    "application_name": "Telco Devices App Suomi",
+    "base_url": "http://localhost:8000",
+    "spec_path": "/openapi.json",
+    "swagger_url": "http://localhost:8000/docs",
+    "report_dir": "reports"
+  },
+  "auth": {
+    "type": "oauth2_password",
+    "run_auth_tests": false,
+    "oauth2_password": {
+      "login_url": "/auth/login",
+      "register_url": "/auth/register",
+      "username": "vedam",
+      "password": "welcome"
+    },
+    "bearer_token": {
+      "token": ""
+    },
+    "api_key": {
+      "header_name": "X-API-Key",
+      "key": ""
+    },
+    "basic": {
+      "username": "",
+      "password": ""
+    }
+  }
+}

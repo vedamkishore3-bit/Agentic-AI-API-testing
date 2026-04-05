@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>__PROJECT_NAME__ — __PROJECT_SUBTITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --surface:#f8f9fc;
+  --surface2:#f1f3f8;
+  --surface3:#e8ecf5;
+  --border:#e2e6f0;
+  --border2:#d0d6e8;
+  --accent:#990AE3;
+  --accent-dark:#791F82;
+  --accent2:#b044f0;
+  --accent3:#00a884;
+  --accent4:#e05555;
+  --violet:#990AE3;
+  --violet-dark:#791F82;
+  --violet-glow:rgba(153,10,227,.1);
+  --text:#1a1a2e;
+  --text2:#4a5068;
+  --text3:#8a90a8;
+  --success:#00a870;
+  --warn:#d97706;
+  --error:#dc2626;
+  --radius:12px;
+  --shadow:0 2px 16px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#ffffff;color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -5%,rgba(153,10,227,.04) 0%,transparent 55%),radial-gradient(ellipse 60% 40% at 80% 105%,rgba(121,31,130,.03) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+header{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#990AE3,#791F82);backdrop-filter:blur(20px);border-bottom:1px solid rgba(153,10,227,.4);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 20px rgba(153,10,227,.35)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.logo-icon{width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid rgba(255,255,255,.3)}
+.logo-sub{font-size:.68rem;font-weight:400;color:rgba(255,255,255,.75);letter-spacing:.08em;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:12px}
+.env-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:600;letter-spacing:.05em}
+.user-pill{display:none;align-items:center;gap:7px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 14px 4px 6px}
+.avatar{width:26px;height:26px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff}
+.user-name{font-size:.8rem;font-weight:600;color:#fff}
+.btn-logout{display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 12px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-logout:hover{background:rgba(255,91,91,.1)}
+
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:block}
+#screen-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#fdf4ff,#f5f0ff,#fff)}
+#screen-login.active{display:flex}
+
+/* LOGIN */
+.login-wrap{width:100%;max-width:420px}
+.login-card{background:#ffffff;border:1px solid var(--border2);border-radius:20px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.login-card h2{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.login-card .sub{color:var(--text2);font-size:.85rem;margin-bottom:28px}
+.tabs{display:flex;background:#f1f3f8;border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:24px;gap:3px}
+.tab-btn{flex:1;padding:8px;font-size:.82rem;font-weight:600;border:none;background:transparent;color:var(--text2);border-radius:7px;cursor:pointer;transition:all .2s;font-family:inherit}
+.tab-btn.active{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;box-shadow:0 2px 8px rgba(153,10,227,.4)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.72rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:#ffffff;border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:10px 14px;font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(153,10,227,.1)}
+.field input::placeholder{color:var(--text3)}
+.field select option{background:var(--surface2)}
+.btn-primary{width:100%;background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;border:none;border-radius:10px;padding:12px;font-size:.95rem;font-weight:700;cursor:pointer;transition:opacity .2s;font-family:inherit}
+.btn-primary:hover{opacity:.9}
+.err-box{background:rgba(255,91,91,.1);border:1px solid rgba(255,91,91,.3);color:var(--error);border-radius:8px;padding:9px 13px;font-size:.82rem;margin-top:10px;display:none}
+
+/* DASHBOARD */
+#screen-dashboard{padding:32px;background:#ffffff}
+.page-title{font-size:1.4rem;font-weight:700;margin-bottom:6px}
+.page-sub{color:var(--text2);font-size:.85rem;margin-bottom:20px}
+
+/* Stats bar */
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.stat-chip{background:#ffffff;border:1px solid var(--border2);border-radius:12px;padding:14px 20px;flex:1;min-width:130px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.stat-chip .lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);font-weight:600;margin-bottom:4px}
+.stat-chip .val{font-size:1.6rem;font-weight:700;color:var(--text)}
+.stat-chip .val.accent{color:var(--accent)}
+.stat-chip .val.green{color:var(--success)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.dashboard-card{border-radius:16px;padding:26px;cursor:pointer;transition:transform .3s,box-shadow .3s,border-color .3s;position:relative;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.card-lavender{background:linear-gradient(145deg,#f3e8ff,#ede0fb) !important;border:1px solid #d8b4fe !important}
+.card-lavender:hover{border-color:#a855f7 !important;box-shadow:0 10px 30px rgba(139,92,246,.2) !important}
+.card-mint{background:linear-gradient(145deg,#d1fae5,#c6f7e2) !important;border:1px solid #6ee7b7 !important}
+.card-mint:hover{border-color:#10b981 !important;box-shadow:0 10px 30px rgba(16,185,129,.2) !important}
+.card-blue{background:linear-gradient(145deg,#dbeafe,#bfdbfe) !important;border:1px solid #93c5fd !important}
+.card-blue:hover{border-color:#3b82f6 !important;box-shadow:0 10px 30px rgba(59,130,246,.2) !important}
+.card-peach{background:linear-gradient(145deg,#ffedd5,#fed7aa) !important;border:1px solid #fdba74 !important}
+.card-peach:hover{border-color:#f97316 !important;box-shadow:0 10px 30px rgba(249,115,22,.2) !important}
+.card-rose{background:linear-gradient(145deg,#fce7f3,#fbcfe8) !important;border:1px solid #f9a8d4 !important}
+.card-rose:hover{border-color:#ec4899 !important;box-shadow:0 10px 30px rgba(236,72,153,.2) !important}
+.dashboard-card:hover{transform:translateY(-4px)}
+.dashboard-card::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.15);opacity:0;transition:opacity .3s}
+.dashboard-card:hover{border-color:var(--ca,var(--accent));transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.dashboard-card:hover::before{opacity:1}
+.card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.card-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+.card-desc{font-size:.82rem;color:var(--text2);line-height:1.5}
+.card-arrow{position:absolute;top:22px;right:22px;color:var(--text3);font-size:1.2rem;transition:all .2s}
+.dashboard-card:hover .card-arrow{transform:translateX(4px);color:var(--ca,var(--accent))}
+.add-card-btn{background:#fafbff;border:2px dashed var(--border2);border-radius:16px;padding:26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text3);font-size:.85rem;font-weight:600;min-height:160px;transition:all .2s;font-family:inherit;width:100%}
+.add-card-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* INNER */
+#screen-inner{padding:32px;background:#ffffff}
+.inner-screen{display:none}
+.inner-screen.active{display:block}
+.back-btn{display:flex;align-items:center;gap:7px;background:#ffffff;border:1px solid var(--border2);color:var(--text2);padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;margin-bottom:24px;transition:all .2s;width:fit-content;font-family:inherit;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.back-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CATALOG */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.product-card{background:#ffffff;border:1px solid var(--border2);border-radius:14px;padding:20px;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.product-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.prod-category{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 9px;border-radius:999px;margin-bottom:12px;display:inline-block}
+.prod-name{font-size:.95rem;font-weight:700;margin-bottom:5px}
+.prod-detail{font-size:.78rem;color:var(--text2);line-height:1.5}
+.prod-price{font-size:1.1rem;font-weight:700;color:var(--accent3);margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:600;background:rgba(255,255,255,.05);color:var(--text2);border:1px solid var(--border)}
+
+/* PRICING */
+.pricing-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.btn-add{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .2s;font-family:inherit}
+.btn-add:hover{opacity:.88}
+.search-bar{background:#ffffff;border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:9px 14px 9px 36px;font-size:.85rem;font-family:inherit;outline:none;transition:border-color .2s;max-width:260px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a6fa5' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+.search-bar:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(153,10,227,.12)}
+.data-table{width:100%;border-collapse:collapse;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid var(--border2);box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.data-table thead{background:#f4f6fb}
+.data-table thead th{text-align:left;padding:12px 16px;font-size:.68rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border)}
+.data-table tbody tr{border-top:1px solid #f0f0f5;transition:background .15s}
+.data-table tbody tr:hover{background:#f8f0ff}
+.data-table td{padding:11px 16px;font-size:.84rem;color:var(--text)}
+.mono{font-family:'DM Mono',monospace;font-size:.78rem}
+.btn-sm{padding:5px 11px;border-radius:6px;font-size:.73rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-edit{background:rgba(79,158,255,.1);color:var(--accent);border:1px solid rgba(79,158,255,.2)}
+.btn-edit:hover{background:rgba(79,158,255,.2)}
+.btn-del{background:rgba(255,91,91,.08);color:var(--error);border:1px solid rgba(255,91,91,.2)}
+.btn-del:hover{background:rgba(255,91,91,.18)}
+.btn-view{background:rgba(0,212,170,.08);color:var(--accent3);border:1px solid rgba(0,212,170,.2)}
+.btn-view:hover{background:rgba(0,212,170,.18)}
+.status-badge{padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:.03em}
+.status-active{background:rgba(0,200,150,.12);color:var(--success);border:1px solid rgba(0,200,150,.25)}
+.status-inactive{background:rgba(100,100,120,.12);color:var(--text3);border:1px solid rgba(100,100,120,.2)}
+.status-future{background:rgba(255,184,77,.1);color:var(--warn);border:1px solid rgba(255,184,77,.2)}
+.status-pending{background:rgba(255,184,77,.1);color:var(--warn);border:1px solid rgba(255,184,77,.2)}
+.status-cancelled{background:rgba(255,91,91,.08);color:var(--error);border:1px solid rgba(255,91,91,.2)}
+.version-chip{font-family:'DM Mono',monospace;font-size:.68rem;background:rgba(79,158,255,.1);border:1px solid rgba(79,158,255,.2);color:var(--accent);padding:2px 7px;border-radius:4px}
+
+/* SUBSCRIPTIONS */
+.sub-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.sub-card{background:#ffffff;border:1px solid var(--border2);border-radius:16px;padding:22px;cursor:pointer;transition:all .3s;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.sub-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sub-card-name{font-size:1rem;font-weight:700;margin-bottom:4px}
+.sub-card-price{font-size:1.2rem;font-weight:700;color:var(--accent3);margin-top:10px}
+
+/* ORDER FORM */
+.order-layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+@media(max-width:900px){.order-layout{grid-template-columns:1fr}}
+.order-form-card{background:#ffffff;border:1px solid var(--border2);border-radius:16px;padding:28px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.order-sidebar{background:#f8f0ff;border:1px solid rgba(153,10,227,.15);border-radius:16px;padding:22px;position:sticky;top:80px}
+.section-title{font-size:.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#e8ecf5}
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields-grid .full{grid-column:1/-1}
+.opt-badge{font-size:.63rem;font-weight:600;color:var(--warn);background:rgba(255,184,77,.1);border:1px solid rgba(255,184,77,.2);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.config-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8f9fc;border:1px solid var(--border);border-radius:9px;margin-bottom:8px}
+.toggle{width:40px;height:22px;background:var(--border2);border-radius:999px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on::after{left:21px}
+.avail-row{display:flex;gap:10px;align-items:flex-end}
+.avail-row .field{flex:1;margin-bottom:0}
+.avail-btn{background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:inherit}
+.avail-btn:hover{border-color:var(--accent3);color:var(--accent3)}
+.avail-result{display:none;margin-top:8px;padding:9px 13px;border-radius:8px;font-size:.8rem;font-weight:600}
+.avail-ok{background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.25);color:var(--success)}
+.avail-fail{background:rgba(255,91,91,.1);border:1px solid rgba(255,91,91,.25);color:var(--error)}
+.sidebar-product-name{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.sidebar-product-price{font-size:1.3rem;font-weight:700;color:var(--accent3)}
+.sidebar-product-sub{font-size:.75rem;color:var(--text2)}
+.order-total{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+.order-total-label{font-size:.8rem;color:var(--text2);font-weight:600}
+.order-total-amount{font-size:1.3rem;font-weight:700;color:var(--accent3)}
+.btn-place-order{width:100%;background:linear-gradient(135deg,var(--accent3),#00a884);color:#000;border:none;border-radius:10px;padding:13px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:16px;font-family:inherit;transition:opacity .2s}
+.btn-place-order:hover{opacity:.9}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#ffffff;border:1px solid var(--border2);border-radius:18px;padding:32px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.modal-box h3{font-size:1.1rem;font-weight:700;margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.btn-cancel{background:#f1f3f8;color:var(--text2);border:1px solid var(--border2);border-radius:9px;padding:9px 18px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-cancel:hover{border-color:var(--accent);color:var(--text)}
+.btn-confirm{background:linear-gradient(135deg,#990AE3,#791F82);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.btn-confirm:hover{opacity:.88}
+.fields-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields-grid-2 .full{grid-column:1/-1}
+
+/* SUCCESS */
+#screen-success{padding:32px}
+#screen-success.active{display:flex;align-items:center;justify-content:center;min-height:80vh}
+.success-card{background:#ffffff;border:1px solid var(--border2);border-radius:20px;padding:48px;max-width:520px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.success-icon{font-size:4rem;margin-bottom:16px;display:block}
+.success-card h2{font-size:1.4rem;font-weight:700;margin-bottom:10px}
+.success-card p{color:var(--text2);font-size:.9rem;margin-bottom:20px;line-height:1.6}
+.order-ref-box{font-family:'DM Mono',monospace;background:#f8f0ff;border:1px solid rgba(153,10,227,.2);border-radius:8px;padding:12px 16px;font-size:.9rem;color:var(--accent);margin-bottom:28px;letter-spacing:.05em}
+
+/* MY SUBSCRIPTIONS */
+.subs-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.filter-tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border2);background:#ffffff;color:var(--text2);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-tab.active{border-color:var(--accent);background:var(--violet-glow);color:var(--accent)}
+.sub-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.sub-list-card{background:#ffffff;border:1px solid var(--border2);border-radius:16px;padding:22px;transition:all .2s;cursor:pointer;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.sub-list-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.sub-list-card.status-active-card{border-left:3px solid var(--success)}
+.sub-list-card.status-pending-card{border-left:3px solid var(--warn)}
+.sub-list-card.status-cancelled-card{border-left:3px solid var(--error);opacity:.7}
+.sub-list-card.status-suspended-card{border-left:3px solid var(--text3)}
+.slc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px}
+.slc-product{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.slc-customer{font-size:.8rem;color:var(--text2)}
+.slc-ref{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--text3);margin-top:2px}
+.slc-price{font-size:1.1rem;font-weight:700;color:var(--accent3);white-space:nowrap}
+.slc-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.slc-meta-item{font-size:.75rem;color:var(--text2)}
+.slc-meta-item strong{color:var(--text);font-weight:600}
+.slc-actions{display:flex;gap:6px;margin-top:14px}
+
+/* ORDER DETAIL MODAL */
+.detail-section{margin-bottom:20px}
+.detail-section-title{font-size:.68rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:.78rem;color:var(--text2)}
+.detail-value{font-size:.82rem;font-weight:600;color:var(--text);text-align:right;max-width:220px;word-break:break-all}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.config-entry{background:#f8f9fc;border:1px solid var(--border);border-radius:8px;padding:9px 12px}
+.config-entry .ck{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.config-entry .cv{font-size:.82rem;font-weight:600;color:var(--text)}
+
+/* LOADER */
+.loader-row{display:flex;align-items:center;justify-content:center;padding:40px;gap:10px;color:var(--text3);font-size:.85rem}
+.spinner{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:56px 20px;color:var(--text2)}
+.empty-state .icon{font-size:3rem;margin-bottom:12px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;padding:11px 18px;border-radius:10px;font-size:.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;transition:all .35s;z-index:500;max-width:340px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{background:var(--success);color:#000}
+#toast.err{background:var(--error);color:#fff}
+#toast.info{background:var(--accent);color:#fff}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#f1f1f1}
+::-webkit-scrollbar-thumb{background:#d0d0e0;border-radius:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📡</div>
+    <div>
+      <div style="color:#fff;font-weight:700" id="logo-project-name">__PROJECT_NAME__</div>
+      <div class="logo-sub" id="logo-subtitle">__PROJECT_SUBTITLE__</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="env-badge">__PROJECT_ENV__</span>
+    <div class="user-pill" id="user-pill">
+      <div class="avatar" id="hdr-avatar">A</div>
+      <span class="user-name" id="hdr-username"></span>
+    </div>
+    <button class="btn-logout" id="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</header>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>Welcome Back</h2>
+      <p class="sub">Sign in to access the __PROJECT_NAME__ __PROJECT_SUBTITLE__</p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+      <div class="field"><label>Username</label><input type="text" id="l-user" placeholder="e.g. agent.smith" autocomplete="username"/></div>
+      <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doAuth()"/></div>
+      <button class="btn-primary" onclick="doAuth()" id="auth-btn">Sign In</button>
+      <div class="err-box" id="login-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="screen-dashboard" class="screen">
+  <div style="padding:32px;position:relative;z-index:1">
+    <div class="page-title" id="dash-title">Welcome 👋</div>
+    <div class="page-sub">What would you like to do today?</div>
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-chip"><div class="lbl">Products</div><div class="val accent" id="st-products">—</div></div>
+      <div class="stat-chip"><div class="lbl">Active Subscriptions</div><div class="val green" id="st-active">—</div></div>
+      <div class="stat-chip"><div class="lbl">Pending Orders</div><div class="val" id="st-pending">—</div></div>
+      <div class="stat-chip"><div class="lbl">Customers</div><div class="val" id="st-customers">—</div></div>
+      <div class="stat-chip"><div class="lbl">Monthly Revenue</div><div class="val green" id="st-revenue">—</div></div>
+    </div>
+    <div class="cards-grid" id="dashboard-cards">
+
+      <!-- Card 1: Product Catalog — Lavender/Violet -->
+      <div class="dashboard-card card-lavender" onclick="openSection('catalog')">
+        <div class="card-icon" style="background:#ede9fe;border:1px solid #c4b5fd">📦</div>
+        <div class="card-title" style="color:#5b21b6">Product Catalog</div>
+        <div class="card-desc" style="color:#6d28d9">Browse all available products — mobile, broadband, streaming, and more.</div>
+        <span class="card-arrow" style="color:#7c3aed">→</span>
+      </div>
+
+      <!-- Card 2: Pricing — Mint/Emerald -->
+      <div class="dashboard-card card-mint" onclick="openSection('pricing')">
+        <div class="card-icon" style="background:#d1fae5;border:1px solid #6ee7b7">💰</div>
+        <div class="card-title" style="color:#065f46">Pricing</div>
+        <div class="card-desc" style="color:#047857">Manage product prices with versioning, effective dates, and full history.</div>
+        <span class="card-arrow" style="color:#059669">→</span>
+      </div>
+
+      <!-- Card 3: Customers — Sky Blue -->
+      <div class="dashboard-card card-blue" onclick="openSection('customers')">
+        <div class="card-icon" style="background:#dbeafe;border:1px solid #93c5fd">👥</div>
+        <div class="card-title" style="color:#1e3a8a">Customers</div>
+        <div class="card-desc" style="color:#1d4ed8">View and manage all customer records, search by name or BPN number.</div>
+        <span class="card-arrow" style="color:#1d4ed8">→</span>
+      </div>
+
+      <!-- Card 4: Order Management — Peach/Orange -->
+      <div class="dashboard-card card-peach" onclick="openSection('subscriptions')">
+        <div class="card-icon" style="background:#ffedd5;border:1px solid #fdba74">📋</div>
+        <div class="card-title" style="color:#7c2d12">Order Management</div>
+        <div class="card-desc" style="color:#c2410c">Place new orders, manage customer subscriptions and service activations.</div>
+        <span class="card-arrow" style="color:#c2410c">→</span>
+      </div>
+
+      <!-- Card 5: Open Orders — Rose/Pink -->
+      <div class="dashboard-card card-rose" onclick="openSection('myorders')">
+        <div class="card-icon" style="background:#fce7f3;border:1px solid #f9a8d4">🗂️</div>
+        <div class="card-title" style="color:#831843">Open Orders</div>
+        <div class="card-desc" style="color:#be185d">View all placed subscription orders, activate or cancel, and track status.</div>
+        <span class="card-arrow" style="color:#be185d">→</span>
+      </div>
+
+      <button class="add-card-btn" onclick="promptAddCard()">
+        <span style="font-size:2rem;line-height:1">+</span>
+        <span>Add Widget</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INNER ═══ -->
+<div id="screen-inner" class="screen">
+  <div style="padding:32px;position:relative;z-index:1">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+
+    <!-- CATALOG -->
+    <div id="inner-catalog" class="inner-screen">
+      <div class="page-title">Product Catalog</div>
+      <div class="page-sub">All products currently available</div>
+      <div style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input class="search-bar" placeholder="Search products…" oninput="filterCatalog(this.value)"/>
+        <select onchange="filterCatalogCat(this.value)" style="background:var(--bg);border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:9px 14px;font-size:.85rem;font-family:inherit;outline:none">
+          <option value="">All Categories</option>
+          <option value="mobile">Mobile Subscription</option>
+          <option value="mbb">Mobile Broadband</option>
+          <option value="prepaid">Mobile Prepaid</option>
+          <option value="cable">Cable Broadband</option>
+          <option value="fibre">Fibre Broadband</option>
+          <option value="streaming">Streaming Service</option>
+        </select>
+      </div>
+      <div class="product-grid" id="catalog-grid"><div class="loader-row"><div class="spinner"></div> Loading products…</div></div>
+    </div>
+
+    <!-- PRICING -->
+    <div id="inner-pricing" class="inner-screen">
+      <div class="page-title">Pricing Management</div>
+      <div class="page-sub">Versioned price entries per product — the latest active price is used at order time</div>
+      <div class="pricing-toolbar">
+        <button class="btn-add" onclick="openPricingModal()">+ Add Price Entry</button>
+        <input class="search-bar" placeholder="Filter by product…" oninput="filterPricingTable(this.value)"/>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr>
+            <th>Product</th><th>Version</th><th>Price (€/mo)</th>
+            <th>Effective From</th><th>Effective To</th><th>Status</th><th>Notes</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="pricing-tbody"><tr><td colspan="8"><div class="loader-row"><div class="spinner"></div> Loading…</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- CUSTOMERS -->
+    <div id="inner-customers" class="inner-screen">
+      <div class="page-title">Customers</div>
+      <div class="page-sub">All customer records — search by name or BPN number</div>
+      <div class="pricing-toolbar">
+        <input class="search-bar" placeholder="Search by name or BPN…" oninput="searchCustomers(this.value)" style="max-width:320px"/>
+        <button class="btn-add" onclick="loadCustomers()">↻ Refresh</button>
+      </div>
+      <div id="cust-summary-chips" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px"></div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="customers-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>BPN Number</th>
+              <th>SSN</th>
+              <th>Address</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody id="customers-tbody">
+            <tr><td colspan="8"><div class="loader-row"><div class="spinner"></div> Loading customers…</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUBSCRIPTIONS -->
+    <div id="inner-subscriptions" class="inner-screen">
+      <div class="page-title">Order Management</div>
+      <div class="page-sub">Select a product to place an order for a customer</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px" id="sub-filters"></div>
+      <div class="sub-product-grid" id="sub-grid"><div class="loader-row"><div class="spinner"></div> Loading…</div></div>
+    </div>
+
+    <!-- ORDER FORM -->
+    <div id="inner-order" class="inner-screen">
+      <div class="page-title" id="order-title">New Order</div>
+      <div class="page-sub" id="order-subtitle"></div>
+      <div class="order-layout">
+        <div class="order-form-card">
+          <div class="section-title">Customer Details</div>
+          <div class="fields-grid">
+            <div class="field">
+              <label>Social Security Number <span class="opt-badge" id="ssn-opt" style="display:none">Optional</span></label>
+              <input type="text" id="o-ssn" placeholder="e.g. 150390-1234" maxlength="11"/>
+              <div style="font-size:.7rem;color:var(--text3);margin-top:3px">Finnish format: DDMMYY-XXXX</div>
+            </div>
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="o-name" placeholder="e.g. Matti Virtanen"/>
+            </div>
+            <div class="field full">
+              <label>BPN Number</label>
+              <input type="text" id="o-bpn" placeholder="BPN123456" maxlength="9" oninput="fmtBPN(this)"/>
+              <div style="font-size:.7rem;color:var(--text3);margin-top:3px">Format: BPN + 6 digits (e.g. BPN123456)</div>
+            </div>
+            <div class="field full" id="addr-wrap">
+              <label>Address <span class="opt-badge" id="addr-opt" style="display:none">Optional</span></label>
+              <div class="avail-row">
+                <div class="field" style="flex:1;margin-bottom:0">
+                  <input type="text" id="o-addr" placeholder="e.g. Mannerheimintie 12, 00100 Helsinki" style="width:100%"/>
+                </div>
+                <button class="avail-btn" onclick="checkAvail()">Check Availability</button>
+              </div>
+              <div class="avail-result" id="avail-result"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px">
+            <div class="section-title">Product Configuration</div>
+            <div id="config-fields"></div>
+          </div>
+
+          <div style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end">
+            <button class="btn-cancel" onclick="openSection('subscriptions')">Cancel</button>
+            <button class="btn-place-order" style="width:auto;padding:11px 28px" onclick="placeOrder()">Place Order →</button>
+          </div>
+        </div>
+
+        <div class="order-sidebar">
+          <div class="section-title">Order Summary</div>
+          <div style="background:#f8f0ff;border:1px solid rgba(153,10,227,.15);border-radius:10px;padding:14px;margin-bottom:14px" id="sidebar-info"></div>
+          <div class="order-total">
+            <span class="order-total-label">Monthly Total</span>
+            <span class="order-total-amount" id="sidebar-total">€—</span>
+          </div>
+          <div style="margin-top:12px;font-size:.75rem;color:var(--text3);line-height:1.6" id="sidebar-note"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY SUBSCRIPTIONS / ORDERS LIST -->
+    <div id="inner-myorders" class="inner-screen">
+      <div class="page-title">Open Orders</div>
+      <div class="page-sub">All placed subscription orders — click a row to view full details</div>
+
+      <!-- toolbar -->
+      <div class="subs-toolbar">
+        <div class="filter-tabs" id="order-filter-tabs">
+          <button class="filter-tab active" onclick="setOrderFilter('all',this)">All</button>
+          <button class="filter-tab" onclick="setOrderFilter('pending',this)">⏳ Pending</button>
+          <button class="filter-tab" onclick="setOrderFilter('active',this)">✅ Active</button>
+          <button class="filter-tab" onclick="setOrderFilter('suspended',this)">⏸ Suspended</button>
+          <button class="filter-tab" onclick="setOrderFilter('cancelled',this)">❌ Cancelled</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <input class="search-bar" placeholder="Search customer, product, ref…" oninput="filterOrders(this.value)" style="max-width:240px"/>
+          <button class="btn-add" onclick="loadMyOrders()" title="Refresh">↻ Refresh</button>
+        </div>
+      </div>
+
+      <!-- summary chips -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px" id="order-summary-chips"></div>
+
+      <!-- table -->
+      <div style="overflow-x:auto">
+        <table class="data-table" id="orders-main-table">
+          <thead>
+            <tr>
+              <th>Order Ref</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Customer</th>
+              <th>BPN</th>
+              <th>Price / mo</th>
+              <th>Status</th>
+              <th>Placed At</th>
+              <th>Activated At</th>
+              <th>Placed By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-card-grid">
+            <tr><td colspan="11"><div class="loader-row"><div class="spinner"></div> Loading subscriptions…</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS HISTORY (legacy table, kept for Add Widget path) -->
+    <div id="inner-orders" class="inner-screen">
+      <div class="page-title">Orders &amp; Subscriptions</div>
+      <div class="page-sub">All placed orders — manage status and view details</div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr>
+            <th>Order Ref</th><th>Product</th><th>Customer</th>
+            <th>Price</th><th>Status</th><th>Placed At</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="orders-tbody"><tr><td colspan="7"><div class="loader-row"><div class="spinner"></div> Loading…</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SUCCESS ═══ -->
+<div id="screen-success" class="screen">
+  <div class="success-card">
+    <span class="success-icon">✅</span>
+    <h2>Order Placed Successfully!</h2>
+    <p id="success-msg">Your subscription has been created and is pending activation.</p>
+    <div class="order-ref-box" id="success-ref"></div>
+    <button class="btn-primary" style="max-width:240px;margin:0 auto" onclick="showDashboard()">Back to Dashboard</button>
+    <button class="btn-cancel" style="max-width:240px;margin:8px auto 0;display:block" onclick="openSection('myorders')">View All Subscription Orders →</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: PRICING ═══ -->
+<div class="modal-overlay" id="pm-overlay">
+  <div class="modal-box">
+    <h3 id="pm-title">Add Price Entry</h3>
+    <div class="field"><label>Product</label><select id="pm-product"></select></div>
+    <div class="fields-grid-2">
+      <div class="field"><label>Price (€/month)</label><input type="number" id="pm-price" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="field"><label>Version</label><input type="text" id="pm-version" placeholder="v1.0"/></div>
+      <div class="field"><label>Effective From</label><input type="date" id="pm-from"/></div>
+      <div class="field"><label>Effective To <span class="opt-badge">Optional</span></label><input type="date" id="pm-to"/></div>
+      <div class="field full"><label>Status</label>
+        <select id="pm-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="field full"><label>Notes <span class="opt-badge">Optional</span></label><input type="text" id="pm-notes" placeholder="e.g. Promotional pricing"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closePM()">Cancel</button>
+      <button class="btn-confirm" onclick="savePM()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: HISTORY ═══ -->
+<div class="modal-overlay" id="hist-overlay">
+  <div class="modal-box">
+    <h3 id="hist-title">Price History</h3>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Version</th><th>Price</th><th>From</th><th>To</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody id="hist-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer"><button class="btn-confirm" onclick="document.getElementById('hist-overlay').classList.remove('show')">Close</button></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: ADD CARD ═══ -->
+<div class="modal-overlay" id="addcard-overlay">
+  <div class="modal-box">
+    <h3>Add Dashboard Widget</h3>
+    <p style="color:var(--text2);font-size:.85rem;margin-bottom:20px">Choose a module to add to your dashboard</p>
+    <div id="addcard-options" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="document.getElementById('addcard-overlay').classList.remove('show')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: ORDER DETAIL ═══ -->
+<div class="modal-overlay" id="order-detail-overlay">
+  <div class="modal-box" style="max-width:620px">
+    <h3 id="od-title">Subscription Details</h3>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Order Information</div>
+      <div class="detail-row"><span class="detail-label">Order Reference</span><span class="detail-value mono" id="od-ref"></span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value" id="od-status"></span></div>
+      <div class="detail-row"><span class="detail-label">Placed By</span><span class="detail-value" id="od-placed-by"></span></div>
+      <div class="detail-row"><span class="detail-label">Placed At</span><span class="detail-value" id="od-placed-at"></span></div>
+      <div class="detail-row"><span class="detail-label">Activated At</span><span class="detail-value" id="od-activated-at"></span></div>
+      <div class="detail-row"><span class="detail-label">Monthly Price (snapshot)</span><span class="detail-value" id="od-price"></span></div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Product</div>
+      <div class="detail-row"><span class="detail-label">Product Name</span><span class="detail-value" id="od-product"></span></div>
+      <div class="detail-row"><span class="detail-label">Category</span><span class="detail-value" id="od-category"></span></div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Customer</div>
+      <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-value" id="od-cust-name"></span></div>
+      <div class="detail-row"><span class="detail-label">BPN Number</span><span class="detail-value mono" id="od-cust-bpn"></span></div>
+      <div class="detail-row"><span class="detail-label">SSN</span><span class="detail-value mono" id="od-cust-ssn"></span></div>
+      <div class="detail-row"><span class="detail-label">Address</span><span class="detail-value" id="od-cust-addr"></span></div>
+    </div>
+
+    <div class="detail-section" id="od-config-section">
+      <div class="detail-section-title">Product Configuration</div>
+      <div class="config-grid" id="od-config-grid"></div>
+    </div>
+
+    <div class="modal-footer" id="od-action-btns">
+      <button class="btn-cancel" onclick="document.getElementById('order-detail-overlay').classList.remove('show')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════
+const API = '';  // same origin — '' means relative URLs
+let TOKEN = localStorage.getItem('telia_token') || null;
+let CURRENT_USER = localStorage.getItem('telia_user') || null;
+let loginMode = 'login';
+let currentSection = null;
+let orderProduct = null;
+let pmEditId = null; // pricing entry id being edited
+let allProducts = [];
+let allPricing = [];
+let subCatFilter = 'all';
+let catalogCatFilter = '';
+let catalogSearchFilter = '';
+
+// ═══════════════════════════════════════════════════
+//  API HELPER
+// ═══════════════════════════════════════════════════
+async function api(method, path, body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { logout(); throw new Error('Session expired'); }
+  return res;
+}
+
+async function apiGet(path)       { return api('GET', path); }
+async function apiPost(path, b)   { return api('POST', path, b); }
+async function apiPut(path, b)    { return api('PUT', path, b); }
+async function apiPatch(path)     { return api('PATCH', path); }
+async function apiDelete(path)    { return api('DELETE', path); }
+
+// ═══════════════════════════════════════════════════
+//  ROUTER
+// ═══════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(id);
+  el.style.display = '';
+  el.classList.add('active');
+}
+
+async function showDashboard() {
+  showScreen('screen-dashboard');
+  updateHeader();
+  loadStats();
+}
+
+function openSection(name) {
+  currentSection = name;
+  showScreen('screen-inner');
+  document.querySelectorAll('.inner-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('inner-' + name).classList.add('active');
+  if (name === 'catalog')        loadCatalog();
+  if (name === 'pricing')        loadPricing();
+  if (name === 'subscriptions')  loadSubscriptions();
+  if (name === 'orders')         loadOrders();
+  if (name === 'myorders')       loadMyOrders();
+  if (name === 'customers')      loadCustomers();
+}
+
+function goBack() {
+  if (currentSection === 'order') { openSection('subscriptions'); return; }
+  showDashboard();
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+function switchTab(mode) {
+  loginMode = mode;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i === (mode==='login'?0:1)));
+  document.getElementById('auth-btn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+  document.getElementById('login-err').style.display = 'none';
+}
+
+async function doAuth() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-err');
+  if (!u || !p) { showErr(errEl, 'Please fill in all fields.'); return; }
+
+  if (loginMode === 'register') {
+    const r = await apiPost('/auth/register', { username: u, password: p });
+    if (r.ok) { toast('Account created! Please sign in.', 'ok'); switchTab('login'); }
+    else { const d = await r.json(); showErr(errEl, d.detail || 'Registration failed'); }
+    return;
+  }
+
+  // Login using form-urlencoded (OAuth2PasswordRequestForm)
+  const res = await fetch(API + '/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
+  });
+  if (!res.ok) { const d = await res.json(); showErr(errEl, d.detail || 'Login failed'); return; }
+  const data = await res.json();
+  TOKEN = data.access_token;
+  CURRENT_USER = data.username;
+  localStorage.setItem('telia_token', TOKEN);
+  localStorage.setItem('telia_user', CURRENT_USER);
+  showDashboard();
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dash-title').textContent = `${g}, ${CURRENT_USER} 👋`;
+}
+
+function logout() {
+  TOKEN = null; CURRENT_USER = null;
+  localStorage.removeItem('telia_token');
+  localStorage.removeItem('telia_user');
+  showScreen('screen-login');
+  document.getElementById('l-pass').value = '';
+  updateHeader();
+}
+
+function updateHeader() {
+  const pill = document.getElementById('user-pill');
+  const logoutBtn = document.getElementById('btn-logout');
+  if (CURRENT_USER) {
+    pill.style.display = 'flex';
+    logoutBtn.style.display = 'flex';
+    document.getElementById('hdr-avatar').textContent = CURRENT_USER[0].toUpperCase();
+    document.getElementById('hdr-username').textContent = CURRENT_USER;
+  } else {
+    pill.style.display = 'none';
+    logoutBtn.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════════════
+async function loadStats() {
+  const r = await apiGet('/api/stats');
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById('st-products').textContent = d.total_products;
+  document.getElementById('st-active').textContent = d.active_orders;
+  document.getElementById('st-pending').textContent = d.pending_orders;
+  document.getElementById('st-customers').textContent = d.total_customers;
+  document.getElementById('st-revenue').textContent = '€' + d.monthly_revenue.toFixed(2);
+}
+
+// ═══════════════════════════════════════════════════
+//  CATALOG
+// ═══════════════════════════════════════════════════
+const CAT_META = {
+  mobile:    { label:'Mobile Subscription', color:'#4f9eff', bg:'rgba(79,158,255,.12)',  icon:'📶' },
+  mbb:       { label:'Mobile Broadband',    color:'#00d4aa', bg:'rgba(0,212,170,.1)',    icon:'🔌' },
+  prepaid:   { label:'Mobile Prepaid',      color:'#ffb84d', bg:'rgba(255,184,77,.1)',   icon:'✈️' },
+  cable:     { label:'Cable Broadband',     color:'#ff6b6b', bg:'rgba(255,107,107,.1)',  icon:'🔧' },
+  fibre:     { label:'Fibre Broadband',     color:'#a78bfa', bg:'rgba(167,139,250,.1)',  icon:'💡' },
+  streaming: { label:'Streaming Service',   color:'#7b5ea7', bg:'rgba(123,94,167,.12)',  icon:'🎬' },
+};
+
+async function loadCatalog() {
+  const r = await apiGet('/api/products');
+  if (!r.ok) return;
+  allProducts = await r.json();
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const grid = document.getElementById('catalog-grid');
+  let prods = allProducts;
+  if (catalogCatFilter)    prods = prods.filter(p => p.category_key === catalogCatFilter);
+  if (catalogSearchFilter) {
+    const f = catalogSearchFilter.toLowerCase();
+    prods = prods.filter(p => p.name.toLowerCase().includes(f) || p.category.toLowerCase().includes(f) || (p.description||'').toLowerCase().includes(f));
+  }
+  if (!prods.length) { grid.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><div>No products found</div></div>'; return; }
+  grid.innerHTML = prods.map(p => {
+    const m = CAT_META[p.category_key] || { label: p.category, color:'#888', bg:'rgba(128,128,128,.1)', icon:'📦' };
+    return `<div class="product-card">
+      <span class="prod-category" style="background:${m.bg};color:${m.color}">${m.icon} ${p.category}</span>
+      <div class="prod-name">${esc(p.name)}</div>
+      <div class="prod-detail">${esc(p.description||'')}${p.speed ? '<br><strong>Speed:</strong> '+esc(p.speed) : ''}</div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${p.features.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>
+      <div class="prod-price">${p.active_price !== null ? '€'+p.active_price.toFixed(2)+'/mo' : '<span style="color:var(--text3)">Price on request</span>'}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterCatalog(v)    { catalogSearchFilter = v; renderCatalog(); }
+function filterCatalogCat(v) { catalogCatFilter = v;    renderCatalog(); }
+
+// ═══════════════════════════════════════════════════
+//  PRICING
+// ═══════════════════════════════════════════════════
+async function loadPricing() {
+  const r = await apiGet('/api/pricing');
+  if (!r.ok) return;
+  allPricing = await r.json();
+  renderPricing();
+}
+
+function getPriceStatus(entry) {
+  const today = new Date().toISOString().slice(0,10);
+  if (entry.status === 'inactive') return 'inactive';
+  if (entry.effective_from > today) return 'future';
+  if (entry.effective_to && entry.effective_to < today) return 'inactive';
+  return 'active';
+}
+
+function renderPricing(filter = '') {
+  const tbody = document.getElementById('pricing-tbody');
+  const f = filter.toLowerCase();
+  let rows = allPricing;
+  if (f) rows = rows.filter(e => e.product_name.toLowerCase().includes(f));
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">💰</div><div>No price entries</div></div></td></tr>`; return; }
+  tbody.innerHTML = rows.map(e => {
+    const s = getPriceStatus(e);
+    const m = allProducts.find(p => p.id === e.product_id);
+    const catKey = m?.category_key || 'mobile';
+    const cm = CAT_META[catKey] || { color:'#888', icon:'📦' };
+    return `<tr>
+      <td><span style="color:${cm.color}">${cm.icon}</span> <strong>${esc(e.product_name)}</strong></td>
+      <td><span class="version-chip">${esc(e.version)}</span></td>
+      <td><strong>€${e.price.toFixed(2)}</strong></td>
+      <td class="mono">${e.effective_from}</td>
+      <td class="mono">${e.effective_to || '—'}</td>
+      <td><span class="status-badge status-${s}">${s}</span></td>
+      <td style="color:var(--text3);font-size:.78rem">${esc(e.notes||'')}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn-sm btn-edit" onclick="openEditPM(${e.id})">Edit</button>
+        <button class="btn-sm btn-view" onclick="viewHistory('${e.product_id}')">History</button>
+        <button class="btn-sm btn-del" onclick="deletePM(${e.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterPricingTable(v) { renderPricing(v); }
+
+async function openPricingModal() {
+  pmEditId = null;
+  document.getElementById('pm-title').textContent = 'Add Price Entry';
+  // Populate product select
+  const sel = document.getElementById('pm-product');
+  if (!allProducts.length) { const r = await apiGet('/api/products'); allProducts = await r.json(); }
+  sel.innerHTML = allProducts.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.category)})</option>`).join('');
+  sel.disabled = false;
+  document.getElementById('pm-price').value = '';
+  document.getElementById('pm-version').value = '';
+  document.getElementById('pm-from').value = new Date().toISOString().slice(0,10);
+  document.getElementById('pm-to').value = '';
+  document.getElementById('pm-notes').value = '';
+  document.getElementById('pm-status').value = 'active';
+  document.getElementById('pm-overlay').classList.add('show');
+}
+
+async function openEditPM(id) {
+  pmEditId = id;
+  const entry = allPricing.find(e => e.id === id);
+  if (!entry) return;
+  document.getElementById('pm-title').textContent = 'Edit Price Entry';
+  if (!allProducts.length) { const r = await apiGet('/api/products'); allProducts = await r.json(); }
+  const sel = document.getElementById('pm-product');
+  sel.innerHTML = allProducts.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.category)})</option>`).join('');
+  sel.value = entry.product_id;
+  sel.disabled = true;
+  document.getElementById('pm-price').value = entry.price;
+  document.getElementById('pm-version').value = entry.version;
+  document.getElementById('pm-from').value = entry.effective_from;
+  document.getElementById('pm-to').value = entry.effective_to || '';
+  document.getElementById('pm-notes').value = entry.notes || '';
+  document.getElementById('pm-status').value = entry.status;
+  document.getElementById('pm-overlay').classList.add('show');
+}
+
+function closePM() {
+  document.getElementById('pm-overlay').classList.remove('show');
+  document.getElementById('pm-product').disabled = false;
+  pmEditId = null;
+}
+
+async function savePM() {
+  const product_id    = document.getElementById('pm-product').value;
+  const price         = parseFloat(document.getElementById('pm-price').value);
+  const version       = document.getElementById('pm-version').value.trim();
+  const effective_from= document.getElementById('pm-from').value;
+  const effective_to  = document.getElementById('pm-to').value || null;
+  const notes         = document.getElementById('pm-notes').value.trim() || null;
+  const status        = document.getElementById('pm-status').value;
+  if (!product_id || isNaN(price) || price < 0 || !version || !effective_from) { toast('Fill all required fields','err'); return; }
+  const body = { product_id, version, price, effective_from, effective_to, status, notes };
+  let r;
+  if (pmEditId) {
+    r = await apiPut(`/api/pricing/${pmEditId}`, body);
+  } else {
+    r = await apiPost('/api/pricing', body);
+  }
+  if (!r.ok) { const d = await r.json(); toast(d.detail || 'Save failed', 'err'); return; }
+  toast(pmEditId ? 'Price entry updated ✅' : 'Price entry added ✅', 'ok');
+  closePM(); loadPricing();
+}
+
+async function deletePM(id) {
+  if (!confirm('Delete this price entry?')) return;
+  const r = await apiDelete(`/api/pricing/${id}`);
+  if (r.ok) { toast('Deleted','info'); loadPricing(); }
+  else { const d = await r.json(); toast(d.detail || 'Delete failed','err'); }
+}
+
+async function viewHistory(productId) {
+  const prod = allProducts.find(p => p.id === productId);
+  document.getElementById('hist-title').textContent = 'Price History — ' + (prod?.name || productId);
+  const r = await apiGet(`/api/pricing?product_id=${productId}`);
+  const entries = r.ok ? await r.json() : [];
+  const tbody = document.getElementById('hist-tbody');
+  if (!entries.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:20px">No entries</td></tr>`; }
+  else tbody.innerHTML = entries.map(e => {
+    const s = getPriceStatus(e);
+    return `<tr><td><span class="version-chip">${esc(e.version)}</span></td><td><strong>€${e.price.toFixed(2)}</strong></td><td class="mono">${e.effective_from}</td><td class="mono">${e.effective_to||'—'}</td><td><span class="status-badge status-${s}">${s}</span></td><td style="font-size:.78rem;color:var(--text3)">${esc(e.notes||'')}</td></tr>`;
+  }).join('');
+  document.getElementById('hist-overlay').classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════
+//  SUBSCRIPTIONS
+// ═══════════════════════════════════════════════════
+async function loadSubscriptions() {
+  if (!allProducts.length) {
+    const r = await apiGet('/api/products');
+    if (r.ok) allProducts = await r.json();
+  }
+  renderSubFilters();
+  renderSubGrid();
+}
+
+function renderSubFilters() {
+  const bar = document.getElementById('sub-filters');
+  const cats = ['all', ...Object.keys(CAT_META)];
+  bar.innerHTML = cats.map(c => {
+    const label = c === 'all' ? 'All Products' : CAT_META[c].label;
+    const active = subCatFilter === c;
+    return `<button onclick="setSubFilter('${c}')" style="padding:7px 14px;border-radius:999px;border:1px solid ${active?'var(--accent)':'var(--border2)'};background:${active?'rgba(79,158,255,.15)':'transparent'};color:${active?'var(--accent)':'var(--text2)'};font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit">${label}</button>`;
+  }).join('');
+}
+
+function renderSubGrid() {
+  const grid = document.getElementById('sub-grid');
+  const prods = subCatFilter === 'all' ? allProducts : allProducts.filter(p => p.category_key === subCatFilter);
+  if (!prods.length) { grid.innerHTML = '<div class="empty-state"><div class="icon">📦</div><div>No products in this category</div></div>'; return; }
+  grid.innerHTML = prods.map(p => {
+    const m = CAT_META[p.category_key] || { color:'#888', bg:'rgba(128,128,128,.1)', icon:'📦', label:p.category };
+    return `<div class="sub-card" onclick="openOrder('${p.id}')">
+      <div style="font-size:2rem;margin-bottom:10px">${m.icon}</div>
+      <span style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:2px 8px;border-radius:999px;background:${m.bg};color:${m.color};margin-bottom:8px;display:inline-block">${p.category}</span>
+      <div class="sub-card-name">${esc(p.name)}</div>
+      <div style="font-size:.78rem;color:var(--text2);line-height:1.4">${esc(p.description||'')}</div>
+      ${p.speed ? `<div style="margin-top:6px;font-size:.75rem;font-weight:600;color:${m.color}">⚡ ${esc(p.speed)}</div>` : ''}
+      <div class="sub-card-price">${p.active_price !== null ? '€'+p.active_price.toFixed(2)+'/mo' : 'Price on request'}</div>
+      <div style="position:absolute;top:14px;right:14px;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700;opacity:0;transition:opacity .2s" class="sel-badge">Select →</div>
+    </div>`;
+  }).join('');
+  // hover badge
+  document.querySelectorAll('.sub-card').forEach(c => {
+    c.addEventListener('mouseenter', () => c.querySelector('.sel-badge').style.opacity='1');
+    c.addEventListener('mouseleave', () => c.querySelector('.sel-badge').style.opacity='0');
+  });
+}
+
+function setSubFilter(cat) { subCatFilter = cat; renderSubFilters(); renderSubGrid(); }
+
+// ═══════════════════════════════════════════════════
+//  ORDER FORM
+// ═══════════════════════════════════════════════════
+
+const CONFIG_TEMPLATES = {
+  mobile: [
+    {id:'msisdn', label:'MSISDN (Mobile Number)', type:'text', placeholder:'+358 40 XXX XXXX', note:'Leave blank to auto-assign'},
+    {id:'icc_id', label:'SIM ICC-ID', type:'text', placeholder:'8935801XXXXXXXXXX'},
+    {id:'imsi',   label:'IMSI', type:'text', placeholder:'24402XXXXXXXXXX'},
+    {id:'esim',   label:'eSIM Activation', type:'toggle', default:false},
+    {id:'roaming',label:'International Roaming', type:'toggle', default:true},
+    {id:'voicemail',label:'Voicemail', type:'toggle', default:true},
+    {id:'clir',   label:'Calling Line ID Restriction (CLIR)', type:'toggle', default:false},
+    {id:'voip',   label:'VoIP / WiFi Calling', type:'toggle', default:false},
+    {id:'data_alert',label:'Data Usage Alerts', type:'select', options:['Disabled','75% only','90% only','Both (75% & 90%)'], default:'Both (75% & 90%)'},
+  ],
+  mobile_broadband: [
+    {id:'msisdn', label:'Data SIM MSISDN', type:'text', placeholder:'+358 40 XXX XXXX'},
+    {id:'icc_id', label:'SIM ICC-ID', type:'text', placeholder:'8935801XXXXXXXXXX'},
+    {id:'apn',    label:'APN', type:'text', placeholder:'internet', default:'internet'},
+    {id:'router', label:'Router / CPE Model', type:'select', options:['Telia 5G Hub A','Telia 5G Hub Pro','Telia 4G Router LTE','Customer Owned']},
+    {id:'static_ip',label:'Static IPv4 Address', type:'toggle', default:false},
+    {id:'ipv6',   label:'IPv6 Enabled', type:'toggle', default:true},
+  ],
+  prepaid: [
+    {id:'icc_id',    label:'SIM ICC-ID', type:'text', placeholder:'8935801XXXXXXXXXX'},
+    {id:'topup',     label:'Initial Top-up (€)', type:'select', options:['5','10','15','20','30'], default:'10'},
+    {id:'auto_renew',label:'Auto Renewal', type:'toggle', default:false},
+    {id:'eu_roaming',label:'EU Data Roaming', type:'toggle', default:true},
+  ],
+  cable: [
+    {id:'cpe',     label:'CPE / Modem Model', type:'select', options:['Telia DOCSIS 3.1 Gateway','Arris TG3492','Technicolor TC4400','Customer Owned']},
+    {id:'mml',     label:'MML Number', type:'text', placeholder:'MML-FI-XXXXXX', note:'Network provisioning reference'},
+    {id:'node_id', label:'Node / Segment ID', type:'text', placeholder:'HKI-N-042'},
+    {id:'install', label:'Professional Installation', type:'toggle', default:true},
+    {id:'install_date', label:'Requested Installation Date', type:'date'},
+    {id:'static_ip',label:'Static IPv4', type:'toggle', default:false},
+    {id:'ipv6',    label:'IPv6', type:'toggle', default:true},
+    {id:'wifi',    label:'Add WiFi Router (€5/mo)', type:'toggle', default:false},
+  ],
+  fibre: [
+    {id:'ont',       label:'ONT Model', type:'select', options:['Nokia XS-010X-Q','Huawei HG8245X6','ZTE F670L','Customer Owned']},
+    {id:'mml',       label:'MML Number', type:'text', placeholder:'MML-FI-XXXXXX'},
+    {id:'olt_port',  label:'OLT / PON Port', type:'text', placeholder:'HKI-OLT-01-PON-04'},
+    {id:'vlan',      label:'Service VLAN ID', type:'text', placeholder:'e.g. 100'},
+    {id:'splicing',  label:'Fibre Splicing Required', type:'toggle', default:false},
+    {id:'install_date', label:'Requested Installation Date', type:'date'},
+    {id:'static_ip', label:'Static IPv4', type:'toggle', default:false},
+    {id:'ipv6',      label:'IPv6', type:'toggle', default:true},
+  ],
+  streaming: [
+    {id:'account_email', label:'Account Email', type:'text', placeholder:'customer@email.com'},
+    {id:'devices',       label:'Simultaneous Devices', type:'select', options:['1 device','2 devices','4 devices'], default:'2 devices'},
+    {id:'parental',      label:'Parental Controls', type:'toggle', default:false},
+    {id:'downloads',     label:'Offline Downloads', type:'toggle', default:true},
+  ],
+};
+
+function openOrder(productId) {
+  orderProduct = allProducts.find(p => p.id === productId);
+  if (!orderProduct) return;
+  currentSection = 'order';
+  document.querySelectorAll('.inner-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('inner-order').classList.add('active');
+
+  const m = CAT_META[orderProduct.category_key] || {};
+  document.getElementById('order-title').textContent = 'Order — ' + orderProduct.name;
+  document.getElementById('order-subtitle').textContent = orderProduct.category + (orderProduct.speed ? ' · ' + orderProduct.speed : '');
+
+  const isPrepaid   = orderProduct.category_key === 'prepaid';
+  const isStreaming = orderProduct.category_key === 'streaming';
+  document.getElementById('ssn-opt').style.display = isPrepaid ? 'inline' : 'none';
+  const addrWrap = document.getElementById('addr-wrap');
+  addrWrap.style.display = isStreaming ? 'none' : 'block';
+  document.getElementById('addr-opt').style.display = isPrepaid ? 'inline' : 'none';
+
+  // Clear
+  ['o-ssn','o-name','o-bpn','o-addr'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('avail-result').style.display = 'none';
+
+  // Config
+  renderConfigFields(orderProduct.config_type);
+
+  // Sidebar
+  const price = orderProduct.active_price;
+  document.getElementById('sidebar-info').innerHTML = `
+    <div class="sidebar-product-name">${m.icon||'📦'} ${esc(orderProduct.name)}</div>
+    <div class="sidebar-product-sub">${esc(orderProduct.category)}</div>
+    <div class="sidebar-product-price" style="margin-top:8px">${price !== null ? '€'+price.toFixed(2)+'/mo' : 'Price on request'}</div>`;
+  document.getElementById('sidebar-total').textContent = price !== null ? '€'+price.toFixed(2) : '—';
+  document.getElementById('sidebar-note').textContent = isPrepaid ? '⚡ No monthly commitment. Pay as you go.' : '📅 First charge on activation date.';
+}
+
+function renderConfigFields(configType) {
+  const el = document.getElementById('config-fields');
+  const tmpl = CONFIG_TEMPLATES[configType] || [];
+  el.innerHTML = tmpl.map(f => {
+    if (f.type === 'toggle') return `
+      <div class="config-item">
+        <div style="font-size:.83rem;font-weight:500">${esc(f.label)}</div>
+        <button class="toggle ${f.default ? 'on':''}" id="cfg-${f.id}" onclick="this.classList.toggle('on')"></button>
+      </div>`;
+    if (f.type === 'select') return `
+      <div class="field" style="margin-bottom:10px">
+        <label>${esc(f.label)}</label>
+        <select id="cfg-${f.id}">${f.options.map(o=>`<option ${o===f.default?'selected':''}>${o}</option>`).join('')}</select>
+      </div>`;
+    if (f.type === 'date') return `
+      <div class="field" style="margin-bottom:10px">
+        <label>${esc(f.label)} <span class="opt-badge">Optional</span></label>
+        <input type="date" id="cfg-${f.id}"/>
+      </div>`;
+    return `
+      <div class="field" style="margin-bottom:10px">
+        <label>${esc(f.label)} <span class="opt-badge">Optional</span></label>
+        <input type="text" id="cfg-${f.id}" placeholder="${f.placeholder||''}" value="${esc(f.default||'')}"/>
+        ${f.note?`<div style="font-size:.7rem;color:var(--text3);margin-top:3px">${f.note}</div>`:''}
+      </div>`;
+  }).join('');
+}
+
+function fmtBPN(el) {
+  let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (!v.startsWith('BPN')) v = 'BPN' + v.replace(/^BPN/,'');
+  el.value = 'BPN' + v.slice(3).replace(/\D/g,'').slice(0,6);
+}
+
+async function checkAvail() {
+  const addr = document.getElementById('o-addr').value.trim();
+  const result = document.getElementById('avail-result');
+  if (!addr) { toast('Please enter an address first','err'); return; }
+  result.style.display = 'none';
+  const r = await apiGet(`/api/availability?address=${encodeURIComponent(addr)}`);
+  if (r.ok) {
+    const d = await r.json();
+    result.className = 'avail-result avail-ok';
+    result.textContent = `✅ ${d.message} Activation ~${d.estimated_activation_days} business days.`;
+  } else {
+    result.className = 'avail-result avail-fail';
+    result.textContent = '❌ Service not available at this address.';
+  }
+  result.style.display = 'block';
+}
+
+function getConfigValues() {
+  const cfg = {};
+  const tmpl = CONFIG_TEMPLATES[orderProduct.config_type] || [];
+  tmpl.forEach(f => {
+    const el = document.getElementById('cfg-' + f.id);
+    if (!el) return;
+    if (f.type === 'toggle') cfg[f.id] = el.classList.contains('on');
+    else cfg[f.id] = el.value || null;
+  });
+  return cfg;
+}
+
+async function placeOrder() {
+  const ssn   = document.getElementById('o-ssn').value.trim();
+  const name  = document.getElementById('o-name').value.trim();
+  const bpn   = document.getElementById('o-bpn').value.trim();
+  const addr  = document.getElementById('o-addr')?.value.trim() || '';
+
+  if (!name) { toast('Customer name is required','err'); return; }
+  if (!bpn.match(/^BPN\d{6}$/)) { toast('BPN must be BPN + 6 digits','err'); return; }
+
+  const body = {
+    product_id: orderProduct.id,
+    customer: { ssn: ssn || null, name, bpn_number: bpn, address: addr || null },
+    config: getConfigValues(),
+  };
+
+  const r = await apiPost('/api/orders', body);
+  if (!r.ok) {
+    const d = await r.json();
+    toast(d.detail || 'Order failed','err');
+    return;
+  }
+  const order = await r.json();
+  document.getElementById('success-msg').innerHTML = `Order for <strong>${esc(order.product_name)}</strong> placed for <strong>${esc(order.customer_name)}</strong>.<br>The service will be activated within 1–2 business days.`;
+  document.getElementById('success-ref').textContent = order.order_ref;
+  showScreen('screen-success');
+  toast('Order placed successfully! 🎉','ok');
+}
+
+// ═══════════════════════════════════════════════════
+//  MY SUBSCRIPTIONS (card list + detail modal)
+// ═══════════════════════════════════════════════════
+let allOrders = [];
+let orderStatusFilter = 'all';
+let orderSearchFilter = '';
+
+async function loadMyOrders() {
+  const tbody = document.getElementById('orders-card-grid');
+  tbody.innerHTML = '<tr><td colspan="11"><div class="loader-row"><div class="spinner"></div> Loading subscriptions…</div></td></tr>';
+  const r = await apiGet('/api/orders');
+  allOrders = r.ok ? await r.json() : [];
+  renderOrderSummaryChips();
+  renderOrderCards();
+}
+
+function renderOrderSummaryChips() {
+  const counts = { all: allOrders.length, pending: 0, active: 0, suspended: 0, cancelled: 0 };
+  allOrders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+  const chips = document.getElementById('order-summary-chips');
+  const colors = { all:'var(--text2)', pending:'var(--warn)', active:'var(--success)', suspended:'var(--text3)', cancelled:'var(--error)' };
+  chips.innerHTML = Object.entries(counts).map(([k,v]) =>
+    `<div style="background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:8px 16px;font-size:.78rem">
+      <span style="color:${colors[k]};font-weight:700">${v}</span>
+      <span style="color:var(--text2);margin-left:5px;text-transform:capitalize">${k}</span>
+    </div>`
+  ).join('');
+}
+
+function setOrderFilter(status, btn) {
+  orderStatusFilter = status;
+  document.querySelectorAll('#order-filter-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrderCards();
+}
+
+function filterOrders(val) {
+  orderSearchFilter = val.toLowerCase();
+  renderOrderCards();
+}
+
+function renderOrderCards() {
+  const tbody = document.getElementById('orders-card-grid');
+  let orders = allOrders;
+  if (orderStatusFilter !== 'all') orders = orders.filter(o => o.status === orderStatusFilter);
+  if (orderSearchFilter) orders = orders.filter(o =>
+    o.customer_name.toLowerCase().includes(orderSearchFilter) ||
+    o.product_name.toLowerCase().includes(orderSearchFilter) ||
+    o.order_ref.toLowerCase().includes(orderSearchFilter)
+  );
+
+  if (!orders.length) {
+    tbody.innerHTML = `<tr><td colspan="11">
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <div>${allOrders.length === 0 ? 'No subscription orders yet. Place an order from the Subscriptions card.' : 'No orders match this filter.'}</div>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  const statusIcons = { pending:'⏳', active:'✅', suspended:'⏸', cancelled:'❌' };
+
+  tbody.innerHTML = orders.map(o => {
+    const prod = allProducts.find(p => p.id === o.product_id);
+    const catKey = prod?.category_key || 'mobile';
+    const m = CAT_META[catKey] || { color:'#888', icon:'📦', label: '' };
+    const placedDate = o.placed_at.slice(0,16).replace('T',' ');
+    const activatedDate = o.activated_at ? o.activated_at.slice(0,10) : '—';
+
+    return `<tr style="cursor:pointer" onclick="openOrderDetail(${o.id})">
+      <td><span class="mono" style="color:var(--accent)">${esc(o.order_ref)}</span></td>
+      <td><strong>${esc(o.product_name)}</strong></td>
+      <td><span style="color:${m.color};font-size:.78rem">${m.icon} ${esc(prod?.category || '—')}</span></td>
+      <td>${esc(o.customer_name)}</td>
+      <td class="mono" style="color:var(--text2);font-size:.75rem" id="bpn-${o.id}">—</td>
+      <td><strong style="color:var(--accent3)">€${o.price_snapshot.toFixed(2)}</strong></td>
+      <td><span class="status-badge status-${o.status}">${statusIcons[o.status] || ''} ${o.status}</span></td>
+      <td class="mono" style="font-size:.75rem">${placedDate}</td>
+      <td class="mono" style="font-size:.75rem">${activatedDate}</td>
+      <td style="font-size:.78rem;color:var(--text2)">${esc(o.placed_by)}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap;display:flex;gap:5px;flex-wrap:nowrap">
+        ${o.status==='pending'   ? `<button class="btn-sm btn-view"  onclick="activateOrder(${o.id})">✅ Activate</button>` : ''}
+        ${o.status==='active'    ? `<button class="btn-sm btn-edit"  onclick="suspendOrder(${o.id})">⏸ Suspend</button>` : ''}
+        ${o.status==='suspended' ? `<button class="btn-sm btn-view"  onclick="activateOrder(${o.id})">▶ Resume</button>` : ''}
+        ${!['cancelled'].includes(o.status) ? `<button class="btn-sm btn-del" onclick="cancelOrder(${o.id})">❌ Cancel</button>` : ''}
+        <button class="btn-sm btn-view" onclick="openOrderDetail(${o.id})">Details</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Back-fill BPN numbers from customer data (non-blocking)
+  orders.forEach(o => {
+    apiGet(`/api/customers/${o.customer_id}`).then(r => {
+      if (!r.ok) return;
+      r.json().then(c => {
+        const el = document.getElementById(`bpn-${o.id}`);
+        if (el) el.textContent = c.bpn_number || '—';
+      });
+    });
+  });
+}
+
+async function openOrderDetail(id) {
+  const r = await apiGet(`/api/orders/${id}`);
+  if (!r.ok) { toast('Could not load order details','err'); return; }
+  const o = await r.json();
+
+  // Fetch customer for full details
+  const cr = await apiGet(`/api/customers/${o.customer_id}`);
+  const cust = cr.ok ? await cr.json() : null;
+
+  const prod = allProducts.find(p => p.id === o.product_id);
+  const catKey = prod?.category_key || 'mobile';
+  const m = CAT_META[catKey] || { color:'#888', icon:'📦' };
+
+  document.getElementById('od-title').textContent = `${m.icon} ${o.product_name}`;
+  document.getElementById('od-ref').textContent = o.order_ref;
+  document.getElementById('od-status').innerHTML = `<span class="status-badge status-${o.status}">${o.status}</span>`;
+  document.getElementById('od-placed-by').textContent = o.placed_by;
+  document.getElementById('od-placed-at').textContent = o.placed_at.slice(0,16).replace('T',' ');
+  document.getElementById('od-activated-at').textContent = o.activated_at ? o.activated_at.slice(0,16).replace('T',' ') : '—';
+  document.getElementById('od-price').innerHTML = `<strong style="color:var(--accent3)">€${o.price_snapshot.toFixed(2)}/mo</strong>`;
+  document.getElementById('od-product').textContent = o.product_name;
+  document.getElementById('od-category').innerHTML = `<span style="color:${m.color}">${prod?.category||o.product_id}</span>`;
+
+  // Customer info
+  document.getElementById('od-cust-name').textContent = o.customer_name;
+  document.getElementById('od-cust-bpn').textContent = cust?.bpn_number || '—';
+  document.getElementById('od-cust-ssn').textContent = cust?.ssn ? '••••' + cust.ssn.slice(-4) : '—';
+  document.getElementById('od-cust-addr').textContent = cust?.address || '—';
+
+  // Config
+  const cfgGrid = document.getElementById('od-config-grid');
+  const cfg = o.config || {};
+  const keys = Object.keys(cfg).filter(k => cfg[k] !== null && cfg[k] !== '');
+  if (keys.length) {
+    cfgGrid.innerHTML = keys.map(k => `
+      <div class="config-entry">
+        <div class="ck">${k.replace(/_/g,' ')}</div>
+        <div class="cv">${typeof cfg[k]==='boolean' ? (cfg[k]?'✅ Enabled':'❌ Disabled') : esc(String(cfg[k]))}</div>
+      </div>`).join('');
+    document.getElementById('od-config-section').style.display = 'block';
+  } else {
+    document.getElementById('od-config-section').style.display = 'none';
+  }
+
+  // Action buttons
+  const btnBar = document.getElementById('od-action-btns');
+  btnBar.innerHTML = `<button class="btn-cancel" onclick="document.getElementById('order-detail-overlay').classList.remove('show')">Close</button>
+    ${o.status==='pending' ? `<button class="btn-confirm" onclick="activateOrder(${o.id},true)">✅ Activate</button>` : ''}
+    ${o.status==='active'  ? `<button class="btn-confirm" style="background:linear-gradient(135deg,var(--warn),#e09a00);color:#000" onclick="suspendOrder(${o.id},true)">⏸ Suspend</button>` : ''}
+    ${o.status==='suspended' ? `<button class="btn-confirm" onclick="activateOrder(${o.id},true)">▶ Resume</button>` : ''}
+    ${!['cancelled'].includes(o.status) ? `<button class="btn-confirm" style="background:linear-gradient(135deg,var(--error),#c00)" onclick="cancelOrder(${o.id},true)">❌ Cancel</button>` : ''}`;
+
+  document.getElementById('order-detail-overlay').classList.add('show');
+}
+
+async function activateOrder(id, fromModal=false) {
+  const r = await fetch(API+`/api/orders/${id}/status?new_status=active`, {method:'PATCH', headers:{Authorization:'Bearer '+TOKEN}});
+  if (r.ok) {
+    toast('Subscription activated ✅','ok');
+    if (fromModal) document.getElementById('order-detail-overlay').classList.remove('show');
+    loadMyOrders(); loadStats();
+  } else toast('Failed to activate','err');
+}
+async function suspendOrder(id, fromModal=false) {
+  const r = await fetch(API+`/api/orders/${id}/status?new_status=suspended`, {method:'PATCH', headers:{Authorization:'Bearer '+TOKEN}});
+  if (r.ok) {
+    toast('Subscription suspended','info');
+    if (fromModal) document.getElementById('order-detail-overlay').classList.remove('show');
+    loadMyOrders(); loadStats();
+  } else toast('Failed','err');
+}
+async function cancelOrder(id, fromModal=false) {
+  if (!confirm('Cancel this subscription? This cannot be undone.')) return;
+  const r = await fetch(API+`/api/orders/${id}/status?new_status=cancelled`, {method:'PATCH', headers:{Authorization:'Bearer '+TOKEN}});
+  if (r.ok) {
+    toast('Subscription cancelled','info');
+    if (fromModal) document.getElementById('order-detail-overlay').classList.remove('show');
+    loadMyOrders(); loadStats();
+  } else toast('Failed','err');
+}
+
+// Legacy table orders (for Add Widget → orders path)
+async function loadOrders() {
+  const r = await apiGet('/api/orders');
+  const orders = r.ok ? await r.json() : [];
+  const tbody = document.getElementById('orders-tbody');
+  if (!orders.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">📋</div><div>No orders yet</div></div></td></tr>`; return; }
+  tbody.innerHTML = orders.map(o => `<tr>
+    <td><span class="mono">${esc(o.order_ref)}</span></td>
+    <td>${esc(o.product_name)}</td>
+    <td>${esc(o.customer_name)}</td>
+    <td><strong>€${o.price_snapshot.toFixed(2)}</strong></td>
+    <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+    <td class="mono" style="font-size:.75rem">${o.placed_at.slice(0,16).replace('T',' ')}</td>
+    <td style="display:flex;gap:5px">
+      ${o.status==='pending'?`<button class="btn-sm btn-view" onclick="activateOrder(${o.id})">Activate</button>`:''}
+      ${o.status!=='cancelled'?`<button class="btn-sm btn-del" onclick="cancelOrder(${o.id})">Cancel</button>`:''}
+    </td>
+  </tr>`).join('');
+}
+
+
+// ═══════════════════════════════════════════════════
+//  CUSTOMERS
+// ═══════════════════════════════════════════════════
+let allCustomers = [];
+let custSearchFilter = '';
+
+async function loadCustomers() {
+  const tbody = document.getElementById('customers-tbody');
+  tbody.innerHTML = '<tr><td colspan="8"><div class="loader-row"><div class="spinner"></div> Loading customers…</div></td></tr>';
+  const url = custSearchFilter
+    ? `/api/customers?q=${encodeURIComponent(custSearchFilter)}`
+    : '/api/customers';
+  const r = await apiGet(url);
+  allCustomers = r.ok ? await r.json() : [];
+  renderCustomerSummary();
+  renderCustomers();
+}
+
+function renderCustomerSummary() {
+  const chips = document.getElementById('cust-summary-chips');
+  chips.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:8px 16px;font-size:.78rem">
+      <span style="color:#ffb84d;font-weight:700">${allCustomers.length}</span>
+      <span style="color:var(--text2);margin-left:5px">Total Customers</span>
+    </div>`;
+}
+
+function renderCustomers() {
+  const tbody = document.getElementById('customers-tbody');
+  const rows = allCustomers;
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">👥</div><div>No customers found${custSearchFilter ? ' matching "'+esc(custSearchFilter)+'"' : ''}</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map((c, i) => {
+    const ssnDisplay = c.ssn ? '••••' + c.ssn.slice(-4) : '—';
+    const registered = c.created_at ? c.created_at.slice(0,10) : '—';
+    return `<tr>
+      <td style="color:var(--text3);font-size:.75rem">${i+1}</td>
+      <td><strong>${esc(c.name)}</strong></td>
+      <td><span class="mono" style="color:#ffb84d;font-size:.82rem">${esc(c.bpn_number)}</span></td>
+      <td class="mono" style="font-size:.75rem;color:var(--text2)">${ssnDisplay}</td>
+      <td style="font-size:.8rem;color:var(--text2);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.address||'—')}</td>
+      <td style="font-size:.8rem;color:var(--text2)">${esc(c.email||'—')}</td>
+      <td style="font-size:.8rem;color:var(--text2)">${esc(c.phone||'—')}</td>
+      <td class="mono" style="font-size:.72rem;color:var(--text3)">${registered}</td>
+    </tr>`;
+  }).join('');
+}
+
+function searchCustomers(val) {
+  custSearchFilter = val;
+  loadCustomers();
+}
+
+// ═══════════════════════════════════════════════════
+//  ADD CARD
+// ═══════════════════════════════════════════════════
+const ALL_MODULES = [
+  {id:'catalog',       label:'Product Catalog',    icon:'📦', desc:'Browse all products'},
+  {id:'pricing',       label:'Pricing',            icon:'💰', desc:'Manage product prices'},
+  {id:'customers',     label:'Customers',          icon:'👥', desc:'View and manage customer records'},
+  {id:'subscriptions', label:'Order Management',   icon:'📋', desc:'Place new orders'},
+  {id:'myorders',      label:'Open Orders',        icon:'🗂️', desc:'View all placed orders & history'},
+  {id:'orders',        label:'Orders (Table View)', icon:'📊', desc:'Legacy table view of all orders'},
+];
+
+function promptAddCard() {
+  const opts = document.getElementById('addcard-options');
+  opts.innerHTML = ALL_MODULES.map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.4rem">${c.icon}</span>
+        <div><div style="font-weight:600;font-size:.88rem">${c.label}</div><div style="font-size:.75rem;color:var(--text2)">${c.desc}</div></div>
+      </div>
+      <button onclick="goToModule('${c.id}')" style="background:var(--accent);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit">Open</button>
+    </div>`).join('');
+  document.getElementById('addcard-overlay').classList.add('show');
+}
+
+function goToModule(id) {
+  document.getElementById('addcard-overlay').classList.remove('show');
+  openSection(id);
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; setTimeout(() => el.style.display='none', 4500); }
+let toastTimer;
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = '', 3500);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('show'); }));
+
+// ─── PROJECT CONFIG ──────────────────────────────
+let PROJECT_CONFIG = { project_name: 'Telcom Suomi', project_subtitle: 'BSS Portal', primary_color: '#990AE3' };
+
+async function loadProjectConfig() {
+  // Project name is injected server-side by main.py — this is a no-op.
+  // The server replaces __PROJECT_NAME__ etc. in the HTML before sending it.
+}
+
+// ─── INIT ────────────────────────────────────────
+(async function init() {
+  await loadProjectConfig();
+  updateHeader();
+  if (TOKEN && CURRENT_USER) {
+    showDashboard();
+    const h = new Date().getHours();
+    const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('dash-title').textContent = `${g}, ${CURRENT_USER} 👋`;
+  } else {
+    showScreen('screen-login');
+  }
+})();
+</script>
+</body>
+</html>

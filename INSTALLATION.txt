@@ -1,0 +1,153 @@
+================================================================================
+  myproj — Installation & Launch Guide
+================================================================================
+
+OVERVIEW
+------------------------------------------------------------------------------
+Everything is driven by ONE file:  myproj/ports.json
+
+  - Change a port    → edit the number in ports.json, restart the affected app
+  - No re-install needed after a port change
+
+All scripts (Ubuntu shell scripts and Windows batch files) read from
+ports.json automatically at startup. No other file needs to be edited.
+
+
+FOLDER STRUCTURE
+------------------------------------------------------------------------------
+  myproj/
+  ├── ports.json               <-- THE ONLY FILE YOU EVER EDIT
+  ├── port_config.py           <-- Python port helper (do not edit)
+  ├── INSTALLATION.txt         <-- this file
+  │
+  ├── Orbyt/                   <-- Agent Set 1 — Orbyt web app
+  ├── Orbyt1/                  <-- Agent Set 2 — Orbyt1 web app
+  ├── TelcoDevicesApp/         <-- Agent Set 1 — Phone Inventory API
+  ├── TelcoDevicesApp1/        <-- Agent Set 2 — Phone Inventory API (instance 2)
+  ├── TelcoDelarApp/           <-- Agent Set 1 — Telia BSS Portal
+  ├── TelcoDelarApp1/          <-- Agent Set 2 — Telia BSS Portal (instance 2)
+  │
+  └── TelcoDelarApp/
+      └── installation/
+          ├── ubuntu/
+          │   ├── install.sh             <-- run once to set up (Ubuntu)
+          │   ├── start_apps.sh          <-- start Agent Set 1
+          │   ├── stop_apps.sh           <-- stop  Agent Set 1
+          │   ├── start_agent1_apps.sh   <-- start Agent Set 2
+          │   └── stop_agent1_apps.sh    <-- stop  Agent Set 2
+          └── windows/
+              ├── install.bat            <-- run once to set up (Windows)
+              ├── start_apps.bat         <-- start Agent Set 1
+              ├── stop_apps.bat          <-- stop  Agent Set 1
+              ├── start_agent1_apps.bat  <-- start Agent Set 2
+              └── stop_agent1_apps.bat   <-- stop  Agent Set 2
+
+
+STEP 1 — CONFIGURE PORTS  (optional, before first install)
+------------------------------------------------------------------------------
+Open myproj/ports.json. Default layout:
+
+  {
+    "agent_set_1": {
+      "TelcoDevicesApp": { "port": 8000, "launch": "uvicorn" },
+      "TelcoDelarApp":   { "port": 8001, "launch": "uvicorn" },
+      "Orbyt":           { "port": 7860, "launch": "python"  }
+    },
+    "agent_set_2": {
+      "TelcoDevicesApp1": { "port": 8005, "launch": "uvicorn" },
+      "TelcoDelarApp1":   { "port": 8006, "launch": "uvicorn" },
+      "Orbyt1":           { "port": 7861, "launch": "python"  }
+    }
+  }
+
+  launch values:
+    "uvicorn"  →  uvicorn main:app --host 0.0.0.0 --port <port>
+    "python"   →  python3 webapp.py  (port read from ports.json at startup)
+
+To change a port: edit the number, stop the affected app, restart it.
+No reinstall is needed.
+
+
+STEP 2 — INSTALL  (once only, or re-run after adding a new app)
+------------------------------------------------------------------------------
+  Ubuntu :  cd TelcoDelarApp/installation/ubuntu
+            bash install.sh
+
+  Windows:  double-click  TelcoDelarApp\installation\windows\install.bat
+
+  The installer will:
+    [1] Validate ports.json
+    [2] Check Python 3
+    [3] Create myproj/venv  (shared by ALL apps in ALL sets)
+    [4] Upgrade pip
+    [5] Merge and deduplicate requirements from all 6 projects
+    [6] Install all packages into the shared venv
+    [7] Mark all .sh scripts as executable (Ubuntu only)
+
+  Re-running install is always safe — venv is reused, nothing is duplicated.
+
+
+STEP 3 — START AND STOP APPS
+------------------------------------------------------------------------------
+  Ubuntu:
+    bash TelcoDelarApp/installation/ubuntu/start_apps.sh           # Agent Set 1
+    bash TelcoDelarApp/installation/ubuntu/stop_apps.sh
+
+    bash TelcoDelarApp/installation/ubuntu/start_agent1_apps.sh    # Agent Set 2
+    bash TelcoDelarApp/installation/ubuntu/stop_agent1_apps.sh
+
+  Windows:
+    double-click  TelcoDelarApp\installation\windows\start_apps.bat
+    double-click  TelcoDelarApp\installation\windows\stop_apps.bat
+    double-click  TelcoDelarApp\installation\windows\start_agent1_apps.bat
+    double-click  TelcoDelarApp\installation\windows\stop_agent1_apps.bat
+
+  Convenience shortcuts at the myproj root (run via terminal / Git Bash):
+    bash run_agent.sh    /  bash stop_agent.sh     (Set 1)
+    bash run_agent1.sh   /  bash stop_agent1.sh    (Set 2)
+
+  Each app opens in its own terminal window. The title shows the app name
+  and live port, e.g.  Orbyt [:7860]
+
+
+DEFAULT PORT MAP
+------------------------------------------------------------------------------
+  App               | Agent Set | Default Port | URL
+  ------------------|-----------|--------------|-----------------------------
+  TelcoDevicesApp   | Set 1     | 8000         | http://localhost:8000
+  TelcoDelarApp     | Set 1     | 8001         | http://localhost:8001
+  Orbyt             | Set 1     | 7860         | http://localhost:7860
+  TelcoDevicesApp1  | Set 2     | 8005         | http://localhost:8005
+  TelcoDelarApp1    | Set 2     | 8006         | http://localhost:8006
+  Orbyt1            | Set 2     | 7861         | http://localhost:7861
+
+
+HOW PORT CONFIGURATION WORKS
+------------------------------------------------------------------------------
+  ports.json  (single source of truth)
+       │
+       ├── Ubuntu scripts source  installation/ubuntu/_ports.sh
+       │     Uses python3 to parse ports.json into shell variables
+       │     e.g. $PORT_ORBYT → passed as --port to uvicorn CLI
+       │
+       ├── Windows scripts call  installation\windows\_read_ports.bat
+       │     Uses python to parse ports.json into env variables
+       │     e.g. %PORT_Orbyt% → passed as --port to uvicorn CLI
+       │
+       └── Orbyt/webapp.py  and  Orbyt1/webapp.py
+             Import port_config.py at startup
+             get_port("Orbyt", fallback=7860) reads ports.json directly
+             Result passed to uvicorn.run(app, port=_port)
+
+  Fallback: if ports.json is missing, Orbyt/Orbyt1 fall back to their
+  original defaults (7860 / 7861) so the app still starts.
+
+
+NOTES
+------------------------------------------------------------------------------
+  - venv is shared by ALL apps across ALL sets — one install covers everything
+  - myproj can be placed anywhere on disk — all scripts auto-detect the root
+  - Stop scripts only kill python/uvicorn processes belonging to myproj
+  - _ports.sh and _read_ports.bat are internal helpers — do not run directly
+
+================================================================================

@@ -1,0 +1,40 @@
+Full Execution without Instruction : 
+    1. Just Press the Run Test button 
+    2. Additional Instruction : Run all the APIs 
+    3. Additional Instruction : Update the device having serial number SN-888878-34 to Apple Model and Make
+
+Single End point 
+POST /api/phones
+    Additional Instructions : Create Apple Make phone and its related Model 
+    Additional Instructions : Create Only one Samsung Phone with Serial number 800-789-123
+    Additional Instructions : Create Only one Sony Phone with Serial number 800-789-124 and stop executing further
+    
+PUT /api/phones    
+    Additional Instructions : Update the phone with the serial number SN-1774556498-9V3A65 to Apple Make and Iphone 15s Model
+
+DELETE /api/phones
+DELETE /api/phones
+    Additional Instructions : Delete the phone with the serial number SN-57000-02-1KSX
+
+
+Full Execution without Instruction : ( Dealer App),
+    - Full Run
+
+POST /api/pricing
+PUT /api/pricing/
+    Additional Instruction : Update 4G Medium Product to 99
+
+GET /api/customers
+
+POST /api/customers
+    Additional Instruction : NULL
+    Additional Instruction : Create only One customer with Name Aari Nurminen and ssn 290893-2578 stop executing after creating
+
+POST /api/orders
+POST /api/orders
+    Additional Instructions : before running POST /api/orders , GET
+/api/products , GET
+/api/pricing, GET
+/api/customers with SSN and use this data to create POST /api/orders
+
+

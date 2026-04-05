@@ -1,0 +1,39 @@
+{
+  "project": {
+    "name": "Orbyt",
+    "subtitle": "AI Agent-Driven API Testing",
+    "description": "Agentic AI API Testing Platform",
+    "version": "5.0",
+    "environment": "PROD"
+  },
+  "branding": {
+    "tag": "GPT Model + MCP"
+  },
+   "ai_provider_mine": {
+    "_comment": "Global default — applies to ALL applications unless overridden in their own config.json",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-5-mini",
+    "api_key": "xxxxxxx",
+    "verify_ssl": false,
+    "max_tokens": 2000,
+    "max_iter": 40
+  },
+  "ai_provider_Gemini": {
+    "_comment": "Global default \u00e2\u20ac\u201d applies to ALL applications unless overridden in their own config.json",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-2.5-flash",
+    "api_key": "AIzaSyD0afit1rN-sxnIbb1foj7_RfWshoxo3Uk",
+    "verify_ssl": false,
+    "max_tokens": 2000,
+    "max_iter": 40
+  },
+  "ai_provider": {
+    "base_url": "https://genailab.tcs.in",
+    "model": "genailab-maas-DeepSeek-V3-0324",
+    "api_key10": "sk-_5-BDhZw18ct_1UGvbSv-Q",
+    "api_key": "sk-mJVsSsfw1lQgo8NTjKn1DQ",
+    "verify_ssl": false,
+    "max_tokens": 2000,
+    "max_iter": 40
+  }
+}
